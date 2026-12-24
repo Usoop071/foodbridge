@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    font-feature-settings: 'ss01' on, 'cv11' on;
+  }
+
+  ::selection {
+    background: #c5d9c9;
+    color: #123024;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    font-variation-settings: 'opsz' 72, 'SOFT' 40;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #356345;
+    outline-offset: 2px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl border border-forest-900/10 bg-paper shadow-card;
+  }
+
+  .card-flat {
+    @apply rounded-2xl border border-forest-900/10 bg-paper;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-forest-900 text-cream hover:bg-forest-800 active:scale-[0.99];
+  }
+
+  .btn-secondary {
+    @apply btn border border-forest-900/15 bg-paper text-forest-900 hover:border-forest-900/30 hover:bg-forest-50;
+  }
+
+  .btn-ghost {
+    @apply btn text-forest-900 hover:bg-forest-900/5;
+  }
+
+  .btn-danger {
+    @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+
+  .btn-clay {
+    @apply btn bg-clay-600 text-white hover:bg-clay-500;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-5 py-3 text-[0.9375rem];
+  }
+
+  .label {
+    @apply mb-1.5 block text-[0.8125rem] font-semibold text-forest-900;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-forest-900/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 transition focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/15 disabled:cursor-not-allowed disabled:bg-stone-50;
+  }
+
+  .textarea {
+    @apply input min-h-[96px] resize-y;
+  }
+
+  .select {
+    @apply input appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231B3D2C' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow {
+    @apply text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-forest-600;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] font-bold leading-none;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-forest-900/[0.07];
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-2xl border border-forest-900/10 bg-paper;
+  }
+
+  .table-base {
+    @apply w-full min-w-[720px] text-left text-sm;
+  }
+
+  .table-base thead th {
+    @apply border-b border-forest-900/10 bg-forest-50/60 px-5 py-3 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-forest-700;
+  }
+
+  .table-base tbody td {
+    @apply border-b border-forest-900/[0.06] px-5 py-4 align-middle;
+  }
+
+  .table-base tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .table-base tbody tr {
+    @apply transition hover:bg-forest-50/40;
+  }
+
+  .link {
+    @apply font-semibold text-forest-700 underline decoration-forest-300 underline-offset-4 transition hover:text-forest-900 hover:decoration-forest-700;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-100/75 transition hover:bg-white/[0.07] hover:text-white;
+  }
+
+  .nav-link-active {
+    @apply bg-cream text-forest-900 shadow-sm hover:bg-cream hover:text-forest-900;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain {
+    background-image: radial-gradient(rgba(18, 48, 36, 0.07) 0.6px, transparent 0.6px);
+    background-size: 7px 7px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* ---------- Leaflet overrides ---------- */
+.leaflet-container {
+  font-family: 'Manrope Variable', Manrope, sans-serif;
+  background: #e7ebe4;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(252, 251, 247, 0.88) !important;
+  color: #4b5563 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px 0 0 0;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(18, 48, 36, 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px -10px rgba(18, 48, 36, 0.3) !important;
+}
+
+.leaflet-bar a {
+  color: #123024 !important;
+  border-bottom-color: rgba(18, 48, 36, 0.1) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px -16px rgba(18, 48, 36, 0.4) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 250px !important;
+  line-height: 1.45 !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none !important;
+}
+
+.map-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-family: 'Manrope Variable', Manrope, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 6px 14px -6px rgba(10, 31, 23, 0.65);
+  transition: transform 0.15s ease;
+}
+
+.map-marker:hover {
+  transform: scale(1.08);
+}
+
+.map-marker-listing {
+  background: #1b3d2c;
+}
+
+.map-marker-listing.urgent {
+  background: #c2673f;
+}
+
+.map-marker-donor {
+  background: #709d7c;
+}
+
+.map-marker-ngo {
+  background: #c58a1b;
+}
+
+.route-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 6px 14px -6px rgba(10, 31, 23, 0.65);
+  font-family: 'Manrope Variable', Manrope, sans-serif;
+}
+
+.recharts-wrapper :focus {
+  outline: none;
+}
