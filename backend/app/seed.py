@@ -63,8 +63,8 @@ def _surplus_series(seed: int, base: float, days: int, trend: float = 0.0) -> li
     return values
 
 
-def seed_demo_data(db: Session) -> bool:
-    if db.query(User).first() is not None:
+def seed_demo_data(db: Session, force: bool = False) -> bool:
+    if not force and db.query(User).first() is not None:
         return False
 
     now = utcnow()

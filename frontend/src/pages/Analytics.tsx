@@ -50,7 +50,7 @@ const TOOLTIP_STYLE = {
   border: '1px solid rgba(18,48,36,0.12)',
   boxShadow: '0 10px 30px rgba(18,48,36,0.12)',
   fontSize: 12,
-  fontFamily: 'Manrope Variable, Manrope, sans-serif',
+  fontFamily: 'Nunito Variable, Nunito, sans-serif',
   padding: '10px 12px',
 }
 

@@ -13,7 +13,6 @@
 
   body {
     @apply bg-cream font-sans text-ink antialiased;
-    font-feature-settings: 'ss01' on, 'cv11' on;
   }
 
   ::selection {
@@ -26,8 +25,7 @@
   h3,
   h4 {
     @apply font-display;
-    font-variation-settings: 'opsz' 72, 'SOFT' 40;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {
@@ -174,7 +172,7 @@
 
 /* ---------- Leaflet overrides ---------- */
 .leaflet-container {
-  font-family: 'Manrope Variable', Manrope, sans-serif;
+  font-family: 'Nunito Variable', Nunito, sans-serif;
   background: #e7ebe4;
 }
 
@@ -220,7 +218,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  font-family: 'Manrope Variable', Manrope, sans-serif;
+  font-family: 'Nunito Variable', Nunito, sans-serif;
   font-weight: 800;
   font-size: 11px;
   color: #fff;
@@ -261,7 +259,7 @@
   color: #fff;
   border: 2.5px solid #fff;
   box-shadow: 0 6px 14px -6px rgba(10, 31, 23, 0.65);
-  font-family: 'Manrope Variable', Manrope, sans-serif;
+  font-family: 'Nunito Variable', Nunito, sans-serif;
 }
 
 .recharts-wrapper :focus {
