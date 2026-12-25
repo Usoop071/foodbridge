@@ -467,7 +467,7 @@ export default function ListingDetail() {
             </dl>
             <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-600">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              Always inspect food visually and by smell at handover. FoodBridge and FoodCycle provide decision support, not food-safety certification.
+              Inspect food visually and by smell at handover. FoodBridge is decision support, not food-safety certification.
             </div>
           </section>
 
@@ -488,7 +488,7 @@ export default function ListingDetail() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-stone-500">Donor organization</p>
                 <p className="mt-1.5 text-sm font-bold text-forest-950">{org?.name}</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{org?.address}</p>
-                <p className="mt-2 text-[11px] leading-relaxed text-stone-500">Contact details are shared with the approved recipient and assigned volunteer through notifications and the request record.</p>
+                <p className="mt-2 text-[11px] text-stone-500">Contact details are shared with the approved recipient and volunteer.</p>
               </div>
             </div>
           </section>
@@ -502,13 +502,13 @@ export default function ListingDetail() {
                     <div>
                       <p className="eyebrow">FoodBridge matching</p>
                       <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Ranked recipient NGOs</h2>
-                      <p className="mt-0.5 text-xs text-stone-500">Weighted 100-point score: category 30, distance 25, capacity 20, deadline 15, storage 10.</p>
+                      <p className="mt-0.5 text-xs text-stone-500">Category 30 · distance 25 · capacity 20 · deadline 15 · storage 10.</p>
                     </div>
                     <span className="badge shrink-0 border-forest-200 bg-forest-50 text-forest-700">Refreshed live</span>
                   </div>
                   {matchesError && <ErrorState message={matchesError} onRetry={() => load(true)} />}
                   {!matchesError && matches === null && <SkeletonRows rows={3} className="p-5" />}
-                  {!matchesError && matches && matches.length === 0 && <EmptyState icon={Users} title="No verified recipient NGOs yet" description="Once recipient organizations are verified, they will be scored and ranked here." />}
+                  {!matchesError && matches && matches.length === 0 && <EmptyState icon={Users} title="No verified recipient NGOs yet" description="Verified recipient NGOs will be ranked here." />}
                   {!matchesError && matches && matches.length > 0 && (
                     <div className="divide-y divide-forest-900/[0.06]">
                       {matches.map((match) => (
@@ -551,10 +551,10 @@ export default function ListingDetail() {
                 <div className="border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                   <p className="eyebrow">Requests</p>
                   <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Requests for this listing</h2>
-                  <p className="mt-0.5 text-xs text-stone-500">Approving a request reserves the listing and automatically declines competing pending requests.</p>
+                  <p className="mt-0.5 text-xs text-stone-500">Approving one reserves the listing and declines the others.</p>
                 </div>
                 {requests === null ? <SkeletonRows rows={2} className="p-5" /> : requests.length === 0 ? (
-                  <EmptyState icon={Send} title="No requests yet" description="Verified recipient NGOs can see this listing on ShareShelf and in their matched feed. Requests will appear here." />
+                  <EmptyState icon={Send} title="No requests yet" description="Requests from verified NGOs will appear here." />
                 ) : (
                   <div className="divide-y divide-forest-900/[0.06]">
                     {requests.map((req) => (
@@ -593,7 +593,7 @@ export default function ListingDetail() {
                   </div>
                   <div className="p-5 sm:p-6">
                     {volunteers.length === 0 ? (
-                      <InlineAlert tone="warning">No available volunteer currently has the carrying capacity for this pickup. Ask a volunteer to mark themselves available in Settings, then return here.</InlineAlert>
+                      <InlineAlert tone="warning">No available volunteer has capacity for this pickup.</InlineAlert>
                     ) : (
                       <>
                         <div className="space-y-2">
@@ -641,7 +641,7 @@ export default function ListingDetail() {
                       </div>
                     ))}
                   </div>
-                  {activeAssignment.listing.status === 'delivered' && <p className="mt-4 text-xs leading-relaxed text-stone-600">The recipient needs to confirm receipt from their Requests page before this counts as distributed.</p>}
+                  {activeAssignment.listing.status === 'delivered' && <p className="mt-4 text-xs leading-relaxed text-stone-600">Awaiting recipient receipt confirmation before this counts as distributed.</p>}
                 </section>
               )}
             </>
@@ -666,7 +666,7 @@ export default function ListingDetail() {
               <p className="eyebrow">Request this donation</p>
               <h2 className="mt-1 text-xl font-semibold text-forest-950">{listing.status === 'available' ? 'Can your organization collect it?' : 'Requests are closed'}</h2>
               {listing.organization_id === user?.organization_id ? (
-                <InlineAlert tone="info" className="mt-4">This listing belongs to your own organization, so you cannot request it.</InlineAlert>
+                <InlineAlert tone="info" className="mt-4">You cannot request your own organization’s listing.</InlineAlert>
               ) : listing.status !== 'available' ? (
                 <InlineAlert tone="info" className="mt-4">This listing is <strong>{titleCase(listing.status)}</strong> and is no longer accepting new requests.</InlineAlert>
               ) : (
@@ -696,17 +696,17 @@ export default function ListingDetail() {
                           Matching flagged a possible blocker: {listing.match_reasons.filter((r) => r.startsWith('does not accept') || r.startsWith('lacks the refrigeration') || r.startsWith('cannot reach') || r.startsWith('only has') || r.startsWith('has no free')).join('; ')}. You can still submit a partial request, and the server will validate it.
                         </InlineAlert>
                       )}
-                      <Field label="Quantity to request (kg)" htmlFor="req-qty" required hint={`Available: ${kg(listing.quantity_kg)}. Request only what your storage can accept.`}>
+                      <Field label="Quantity to request (kg)" htmlFor="req-qty" required hint={`Available: ${kg(listing.quantity_kg)}`}>
                         <input id="req-qty" type="number" className="input" min="0.1" max={listing.quantity_kg} step="0.1" value={requestQty} onChange={(e) => setRequestQty(e.target.value)} required />
                       </Field>
-                      <Field label="Message to donor" htmlFor="req-msg" hint="Explain how the food will be used and when you can receive it.">
+                      <Field label="Message to donor" htmlFor="req-msg" hint="How the food will be used and when you can receive it.">
                         <textarea id="req-msg" className="textarea min-h-[86px]" value={requestMessage} onChange={(e) => setRequestMessage(e.target.value)} maxLength={800} placeholder="e.g. We can collect this afternoon for our evening meal programme." />
                       </Field>
                       {requestError && <InlineAlert tone="danger">{requestError}</InlineAlert>}
                       <button type="submit" disabled={requestBusy} className="btn-primary w-full">
                         {requestBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {requestBusy ? 'Submitting request…' : 'Submit request'}
                       </button>
-                      <p className="text-[11px] leading-relaxed text-stone-500">Your request is pending until the donor approves it. Storage capacity is validated by the server, including active approved donations.</p>
+                      <p className="text-[11px] text-stone-500">Pending until the donor approves. Storage capacity is checked on submission.</p>
                     </form>
                   )}
                 </>
@@ -718,7 +718,7 @@ export default function ListingDetail() {
             <section className="rounded-2xl border border-clay-500/30 bg-clay-50 p-5">
               <PackageCheck className="h-5 w-5 text-clay-600" />
               <h2 className="mt-2 font-display text-xl font-semibold text-forest-950">Food delivered — confirm receipt</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">Inspect the food and confirm receipt in My requests. Until then it is not counted as rescued.</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">Inspect the food and confirm receipt in My requests.</p>
               <Link to="/requests" className="btn-clay mt-4 w-full">Go to My requests</Link>
             </section>
           )}
@@ -745,7 +745,7 @@ export default function ListingDetail() {
             <section className="card p-5">
               <div className="flex items-start gap-2.5 text-xs leading-relaxed text-stone-600">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-forest-600" />
-                <p>Areas and distances are shown in Kathmandu Valley. Times are displayed in Nepal Time (NPT, UTC+05:45).</p>
+                <p>Kathmandu Valley distances · times in Nepal Time (NPT).</p>
               </div>
             </section>
           )}
@@ -774,11 +774,11 @@ export default function ListingDetail() {
             <div className="space-y-2">
               <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'auto' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
                 <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'auto'} onChange={() => setAssignMode('auto')} />
-                <span><span className="block text-sm font-bold text-forest-950">Auto-assign the best available volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">RouteRescue ranks available volunteers by distance to pickup, current load, and carrying capacity, then combines the pickup into one deadline-aware route.</span></span>
+                <span><span className="block text-sm font-bold text-forest-950">Auto-assign the best available volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Ranks volunteers by distance, load, and capacity, then plans the route.</span></span>
               </label>
               <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'manual' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
                 <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'manual'} onChange={() => { setAssignMode('manual'); if (!volunteerId) { const first = volunteers.find((v) => v.eligible); if (first) setVolunteerId(String(first.volunteer_id)) } }} />
-                <span><span className="block text-sm font-bold text-forest-950">Choose a volunteer myself</span><span className="mt-0.5 block text-xs text-stone-500">Only volunteers with enough carrying capacity and fewer than 4 active stops are selectable.</span></span>
+                <span><span className="block text-sm font-bold text-forest-950">Choose a volunteer myself</span><span className="mt-0.5 block text-xs text-stone-500">Only eligible volunteers with capacity and under 4 stops.</span></span>
               </label>
             </div>
           </div>
@@ -792,7 +792,7 @@ export default function ListingDetail() {
                   </option>
                 ))}
               </select>
-              {volunteers.length === 0 && <p className="mt-1.5 text-xs text-amber-600">No volunteer candidates are loaded right now. Use auto-assign, or dispatch from RouteRescue after approving.</p>}
+              {volunteers.length === 0 && <p className="mt-1.5 text-xs text-amber-600">No eligible volunteers right now. Use auto-assign or dispatch later.</p>}
             </Field>
           )}
           <Field label="Note to recipient (optional)" htmlFor="decision-note" hint="Shared in the approval notification.">
@@ -817,7 +817,7 @@ export default function ListingDetail() {
       >
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-stone-600">The listing stays available for other recipients, and {rejectTarget?.recipient_organization.name} will be notified.</p>
-          <Field label="Reason (optional)" htmlFor="reject-note" hint="A short, respectful note helps the recipient plan.">
+          <Field label="Reason (optional)" htmlFor="reject-note" hint="A short note helps the recipient plan.">
             <textarea id="reject-note" className="textarea min-h-[80px]" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} maxLength={500} placeholder="e.g. We can only accommodate a full-listing collection today." />
           </Field>
           {actionError && <InlineAlert tone="danger">{actionError}</InlineAlert>}
@@ -849,7 +849,7 @@ export default function ListingDetail() {
         open={reportOpen}
         onClose={closeActionModals}
         title="Report this listing"
-        description="Reports go to platform administrators for moderation. Use this for safety, accuracy, or packaging concerns."
+        description="Sent to admins for safety, accuracy, or packaging concerns."
         footer={
           <>
             <button onClick={closeActionModals} className="btn-secondary" disabled={actionBusy}>Cancel</button>
@@ -867,7 +867,7 @@ export default function ListingDetail() {
               <option>Other concern</option>
             </select>
           </Field>
-          <Field label="Details" htmlFor="report-details" hint="What did you notice? Include anything an administrator should check.">
+          <Field label="Details" htmlFor="report-details" hint="What did you notice?">
             <textarea id="report-details" className="textarea" value={reportDetails} onChange={(e) => setReportDetails(e.target.value)} maxLength={800} placeholder="Describe the concern…" />
           </Field>
           {actionError && <InlineAlert tone="danger">{actionError}</InlineAlert>}

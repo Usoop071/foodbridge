@@ -6,7 +6,6 @@ import {
   BarChart3,
   BrainCircuit,
   CalendarClock,
-  CheckCircle2,
   ClipboardList,
   Clock3,
   Compass,
@@ -18,13 +17,12 @@ import {
   PackagePlus,
   Route as RouteIcon,
   ShieldAlert,
-  Sparkles,
   Truck,
   Utensils,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
-import { formatDate, formatDateTime, kg, pct, relativeTime, titleCase } from '../lib/format'
+import { formatDateTime, kg, pct, relativeTime, titleCase } from '../lib/format'
 import { CATEGORY_LABELS, ROLE_LABELS } from '../lib/constants'
 import type { AnalyticsOverview, DonationRequest, Forecast, Listing, RoutePlan } from '../types'
 import { DeadlinePill } from '../components/DeadlinePill'
@@ -106,17 +104,17 @@ export default function Dashboard() {
     donor: {
       eyebrow: `${ROLE_LABELS[user.role]} overview`,
       title: `${greeting}, ${firstName}.`,
-      description: 'Here is what your kitchen has shared, what needs a decision, and what WasteWise expects next.',
+      description: 'Your surplus, requests, and next forecast.',
     },
     recipient: {
       eyebrow: 'Recipient NGO overview',
       title: `${greeting}, ${firstName}.`,
-      description: 'Find compatible surplus nearby, track active requests, and confirm receipts when food arrives.',
+      description: 'Nearby food, active requests, and receipts to confirm.',
     },
     volunteer: {
       eyebrow: 'Volunteer overview',
       title: `${greeting}, ${firstName}.`,
-      description: 'Your active collection run, deadlines, and the impact of every confirmed handover.',
+      description: 'Your active run, deadlines, and confirmed impact.',
     },
   }[user.role]
 
@@ -149,10 +147,10 @@ export default function Dashboard() {
               </p>
               <p className="mt-0.5 text-xs leading-relaxed opacity-90">
                 {pendingOrg.verification_status === 'pending'
-                  ? `You can review your details now. ${user.role === 'donor' ? 'Publishing surplus' : 'Requesting donations'} unlocks as soon as an administrator verifies the organization.`
-                  : 'Contact the platform team or review your details in settings. Administrator notes appear in Profile & settings.'}
+                  ? `Review your details now. ${user.role === 'donor' ? 'Publishing surplus' : 'Requesting donations'} unlocks after admin verification.`
+                  : 'Review your details and administrator notes in settings.'}
               </p>
-              <Link to="/settings" className="link mt-1.5 inline-flex text-xs">Review organization details <ArrowRight className="h-3.5 w-3.5" /></Link>
+              <Link to="/settings" className="link mt-1.5 inline-flex text-xs">Review details <ArrowRight className="h-3.5 w-3.5" /></Link>
             </div>
           </div>
         </InlineAlert>
@@ -164,26 +162,26 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {user.role === 'donor' && (
           <>
-            <StatCard label="Successfully distributed" icon={HandHeart} tone="forest" loading={!analytics} value={kg(analytics?.metrics.distributed_kg)} helper="Recipient-confirmed receipts in the last 30 days. Listed food is not counted." />
-            <StatCard label="Active listings" icon={ClipboardList} tone="plain" loading={!analytics} value={analytics?.metrics.active_listings ?? '—'} helper={`${analytics?.metrics.total_listings ?? 0} listings created in this period`} />
-            <StatCard label="Pending requests" icon={Inbox} tone="amber" loading={requests === null} value={pendingRequests.length} helper="Requests waiting for your approval" />
-            <StatCard label="Redirected to processing" icon={Leaf} tone="clay" loading={!analytics} value={kg(analytics?.metrics.redirected_kg)} helper="Unsuitable food sent to documented waste pathways" />
+            <StatCard label="Successfully distributed" icon={HandHeart} tone="forest" loading={!analytics} value={kg(analytics?.metrics.distributed_kg)} helper="Confirmed receipts · last 30 days" />
+            <StatCard label="Active listings" icon={ClipboardList} tone="plain" loading={!analytics} value={analytics?.metrics.active_listings ?? '—'} helper="Created in this period" />
+            <StatCard label="Pending requests" icon={Inbox} tone="amber" loading={requests === null} value={pendingRequests.length} helper="Awaiting your approval" />
+            <StatCard label="Redirected to processing" icon={Leaf} tone="clay" loading={!analytics} value={kg(analytics?.metrics.redirected_kg)} helper="Sent to waste processing" />
           </>
         )}
         {user.role === 'recipient' && (
           <>
-            <StatCard label="Food received" icon={HandHeart} tone="forest" loading={!analytics} value={kg(analytics?.metrics.distributed_kg)} helper="Receipts your organization confirmed in the last 30 days" />
-            <StatCard label="Awaiting your confirmation" icon={PackageCheck} tone="amber" loading={requests === null} value={awaitingReceipt.length} helper="Delivered food that still needs a receipt confirmation" />
-            <StatCard label="Active requests" icon={Inbox} tone="plain" loading={requests === null} value={(requests ?? []).filter((r) => ['pending', 'approved'].includes(r.status)).length} helper="Pending approval or in active collection" />
-            <StatCard label="Available nearby" icon={Compass} tone="plain" loading={listings === null} value={listings?.length ?? '—'} helper="Compatible listings ranked by the matching engine" />
+            <StatCard label="Food received" icon={HandHeart} tone="forest" loading={!analytics} value={kg(analytics?.metrics.distributed_kg)} helper="Confirmed by you · last 30 days" />
+            <StatCard label="Awaiting your confirmation" icon={PackageCheck} tone="amber" loading={requests === null} value={awaitingReceipt.length} helper="Awaiting your receipt" />
+            <StatCard label="Active requests" icon={Inbox} tone="plain" loading={requests === null} value={(requests ?? []).filter((r) => ['pending', 'approved'].includes(r.status)).length} helper="Pending or in collection" />
+            <StatCard label="Available nearby" icon={Compass} tone="plain" loading={listings === null} value={listings?.length ?? '—'} helper="Ranked for your organization" />
           </>
         )}
         {user.role === 'volunteer' && (
           <>
-            <StatCard label="Confirmed deliveries" icon={HandHeart} tone="forest" loading={!analytics} value={analytics?.metrics.successful_deliveries ?? '—'} helper="Recipient-confirmed handovers from your runs" />
-            <StatCard label="Distance collected" icon={RouteIcon} tone="plain" loading={!analytics} value={`${analytics?.metrics.collection_distance_km ?? 0} km`} helper="Total route distance across your assignments" />
-            <StatCard label="Active runs" icon={Truck} tone="amber" loading={routes === null} value={(routes ?? []).filter((r) => r.status === 'active').length} helper="Routes currently assigned to you" />
-            <StatCard label="On-time rate" icon={Clock3} tone="plain" loading={!analytics} value={pct(analytics?.collection_performance.on_time_rate)} helper="Deliveries completed before the safe deadline" />
+            <StatCard label="Confirmed deliveries" icon={HandHeart} tone="forest" loading={!analytics} value={analytics?.metrics.successful_deliveries ?? '—'} helper="Confirmed by recipients" />
+            <StatCard label="Distance collected" icon={RouteIcon} tone="plain" loading={!analytics} value={`${analytics?.metrics.collection_distance_km ?? 0} km`} helper="Across your assignments" />
+            <StatCard label="Active runs" icon={Truck} tone="amber" loading={routes === null} value={(routes ?? []).filter((r) => r.status === 'active').length} helper="Assigned to you" />
+            <StatCard label="On-time rate" icon={Clock3} tone="plain" loading={!analytics} value={pct(analytics?.collection_performance.on_time_rate)} helper="Before the safe deadline" />
           </>
         )}
       </div>
@@ -197,7 +195,7 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between gap-3 border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                   <div>
                     <h2 className="text-xl font-semibold text-forest-950">Active surplus</h2>
-                    <p className="mt-0.5 text-xs text-stone-500">Live listings moving through the rescue workflow.</p>
+                    <p className="mt-0.5 text-xs text-stone-500">Listings in progress.</p>
                   </div>
                   <Link to="/listings" className="btn-secondary btn-sm">All listings <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </div>
@@ -207,7 +205,7 @@ export default function Dashboard() {
                   <EmptyState
                     icon={Utensils}
                     title="No active surplus listed"
-                    description="When you list today’s surplus, FoodBridge scores nearby recipient NGOs and tracks every request here."
+                    description="List today’s surplus to start matching with nearby NGOs."
                     action={<Link to="/listings/new" className="btn-primary"><PackagePlus className="h-4 w-4" /> List surplus food</Link>}
                   />
                 ) : (
@@ -238,14 +236,14 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between gap-3 border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                   <div>
                     <h2 className="text-xl font-semibold text-forest-950">Requests needing a decision</h2>
-                    <p className="mt-0.5 text-xs text-stone-500">Approving one request reserves the listing and declines the others.</p>
+                    <p className="mt-0.5 text-xs text-stone-500">Approving one declines the others.</p>
                   </div>
                   <Link to="/requests" className="btn-secondary btn-sm">All requests <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </div>
                 {requests === null ? (
                   <SkeletonRows rows={2} className="p-5" />
                 ) : pendingRequests.length === 0 ? (
-                  <EmptyState icon={Inbox} title="No pending requests" description="You’re all caught up. New requests will appear here and in your notifications." />
+                  <EmptyState icon={Inbox} title="No pending requests" description="New requests will appear here." />
                 ) : (
                   <div className="divide-y divide-forest-900/[0.06]">
                     {pendingRequests.slice(0, 4).map((req) => (
@@ -272,7 +270,7 @@ export default function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <h2 className="text-lg font-semibold text-forest-950">Delivery awaiting confirmation</h2>
                       <p className="mt-1 text-sm leading-relaxed text-stone-600">
-                        Inspect the food, then confirm receipt. Until you do, it is not counted as rescued.
+                        Inspect the food, then confirm receipt.
                       </p>
                       <div className="mt-3 space-y-2">
                         {awaitingReceipt.map((req) => (
@@ -294,7 +292,7 @@ export default function Dashboard() {
                 <div className="mb-4 flex items-end justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-semibold text-forest-950">Recommended for your organization</h2>
-                    <p className="mt-0.5 text-xs text-stone-500">Ranked by category fit, distance, capacity, deadline, and cold storage.</p>
+                    <p className="mt-0.5 text-xs text-stone-500">Ranked by fit, distance, and capacity.</p>
                   </div>
                   <Link to="/discover" className="btn-secondary btn-sm shrink-0">See all <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </div>
@@ -302,7 +300,7 @@ export default function Dashboard() {
                   <SkeletonRows rows={3} />
                 ) : listings.length === 0 ? (
                   <div className="card">
-                    <EmptyState icon={Compass} title="No available food matches right now" description="Verified donors publish surplus throughout the day. Check the ShareShelf map or update your accepted categories to see more." action={<Link to="/discover" className="btn-primary">Refresh matches</Link>} />
+                    <EmptyState icon={Compass} title="No available food matches right now" description="Check back soon or update your accepted categories." action={<Link to="/discover" className="btn-primary">Refresh matches</Link>} />
                   </div>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
@@ -321,7 +319,7 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between gap-3 border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                   <div>
                     <h2 className="text-xl font-semibold text-forest-950">Your active collection run</h2>
-                    <p className="mt-0.5 text-xs text-stone-500">RouteRescue groups nearby pickups into a single deadline-aware run.</p>
+                    <p className="mt-0.5 text-xs text-stone-500">Pickups grouped into one deadline-aware run.</p>
                   </div>
                   <Link to="/routes" className="btn-secondary btn-sm">Open RouteRescue <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </div>
@@ -331,7 +329,7 @@ export default function Dashboard() {
                   <EmptyState
                     icon={Truck}
                     title="No active run assigned"
-                    description="When a donor approves a request, RouteRescue may assign you a pickup. You'll get a notification with the details."
+                    description="Assigned pickups will appear here."
                     action={<Link to="/routes" className="btn-secondary">View past runs</Link>}
                   />
                 ) : (
@@ -357,7 +355,7 @@ export default function Dashboard() {
                         </div>
                       ))}
                     </div>
-                    <Link to="/routes" className="btn-primary mt-5">Review stops & confirm handovers <ArrowRight className="h-4 w-4" /></Link>
+                    <Link to="/routes" className="btn-primary mt-5">Review stops & handovers <ArrowRight className="h-4 w-4" /></Link>
                   </div>
                 )}
               </section>
@@ -429,12 +427,12 @@ export default function Dashboard() {
                   {forecast.urgency === 'high' && (
                     <div className="mt-5 flex items-start gap-2 rounded-xl border border-clay-500/30 bg-clay-500/15 p-3 text-xs leading-relaxed text-clay-100">
                       <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" />
-                      Time-sensitive categories are expected. Consider listing earlier in the day.
+                      Time-sensitive surplus expected — list earlier in the day.
                     </div>
                   )}
                   <p className="mt-4 text-[10px] leading-relaxed text-forest-200/45">{forecast.disclaimer}</p>
                   <Link to="/foodcycle" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-cream hover:text-forest-200">
-                    Open FoodCycle waste screening <ArrowUpRight className="h-3.5 w-3.5" />
+                    Open FoodCycle <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </>
               )}
@@ -448,7 +446,7 @@ export default function Dashboard() {
               {requests === null ? (
                 <div className="mt-4 space-y-3"><div className="skeleton h-12" /><div className="skeleton h-12" /></div>
               ) : requests.length === 0 ? (
-                <p className="mt-3 text-sm leading-relaxed text-stone-500">You haven’t requested any food yet. Browse recommended listings to make your first request.</p>
+                <p className="mt-3 text-sm leading-relaxed text-stone-500">No requests yet.</p>
               ) : (
                 <div className="mt-4 space-y-2.5">
                   {(['pending', 'approved', 'completed', 'rejected', 'cancelled', 'expired'] as const).map((status) => {
@@ -476,28 +474,14 @@ export default function Dashboard() {
               {user.role === 'donor' && (
                 <Link to="/listings/new" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><PackagePlus className="h-4 w-4" /> List surplus food</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
               )}
-              <Link to="/map" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><MapIcon className="h-4 w-4" /> ShareShelf community map</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
+              <Link to="/map" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><MapIcon className="h-4 w-4" /> ShareShelf map</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
               {user.role !== 'recipient' && (
-                <Link to="/routes" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><RouteIcon className="h-4 w-4" /> RouteRescue collection runs</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
+                <Link to="/routes" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><RouteIcon className="h-4 w-4" /> RouteRescue runs</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
               )}
               <Link to="/analytics" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-forest-900 transition hover:bg-forest-50"><span className="flex items-center gap-2.5"><BarChart3 className="h-4 w-4" /> {user.role === 'volunteer' ? 'My impact' : 'Analytics'}</span><ArrowRight className="h-3.5 w-3.5 text-stone-400" /></Link>
             </div>
           </section>
 
-          <section className="card p-5 sm:p-6">
-            <div className="flex items-center gap-2 text-forest-800">
-              <CheckCircle2 className="h-4 w-4" />
-              <p className="text-sm font-bold">How a rescue is confirmed</p>
-            </div>
-            <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-stone-600">
-              <li className="flex gap-2.5"><span className="font-bold text-forest-700">1.</span> Donor lists surplus with a safe collection deadline.</li>
-              <li className="flex gap-2.5"><span className="font-bold text-forest-700">2.</span> Recipient requests; donor approves one request.</li>
-              <li className="flex gap-2.5"><span className="font-bold text-forest-700">3.</span> RouteRescue assigns a volunteer and plans a route.</li>
-              <li className="flex gap-2.5"><span className="font-bold text-forest-700">4.</span> Volunteer confirms pickup, then delivery.</li>
-              <li className="flex gap-2.5"><span className="font-bold text-forest-700">5.</span> Recipient confirms receipt — only now is it counted as distributed.</li>
-            </ol>
-            <p className="mt-4 flex items-center gap-1.5 text-[11px] font-semibold text-stone-500"><Sparkles className="h-3.5 w-3.5 text-clay-500" /> Today is {formatDate(new Date().toISOString())} NPT</p>
-          </section>
         </div>
       </div>
     </div>

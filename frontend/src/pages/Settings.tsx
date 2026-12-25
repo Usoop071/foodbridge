@@ -305,7 +305,7 @@ export default function Settings() {
       <PageHeader
         eyebrow="Account"
         title="Profile & settings"
-        description="Keep your contact, organization, and availability details accurate. Matching, storage checks, and routing use these fields immediately after saving."
+        description="Contact, organization, and availability details used by matching and routing."
       />
 
       <div className="grid gap-6 xl:grid-cols-12">
@@ -329,10 +329,10 @@ export default function Settings() {
                 <Field label="Full name" htmlFor="set-name" required>
                   <input id="set-name" className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={120} required />
                 </Field>
-                <Field label="Phone" htmlFor="set-phone" hint="Used by donors, recipients, or dispatchers when coordinating a handover.">
+                <Field label="Phone" htmlFor="set-phone" hint="Used to coordinate handovers.">
                   <input id="set-phone" className="input" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="+977 …" />
                 </Field>
-                <Field label="Email" htmlFor="set-email" hint="Email is your sign-in identifier and cannot be changed here.">
+                <Field label="Email" htmlFor="set-email">
                   <input id="set-email" className="input bg-forest-50/60" value={profile.user.email} disabled readOnly />
                 </Field>
                 <Field label="Account created" htmlFor="set-created">
@@ -348,7 +348,7 @@ export default function Settings() {
                   <Building2 className="h-5 w-5 text-forest-700" />
                   <h2 className="text-xl font-semibold text-forest-950">{isDonor ? 'Donor organization' : 'Recipient organization'}</h2>
                 </div>
-                <p className="mt-1 text-sm text-stone-500">These details appear on your listings and in matching. Organization name and registered map location are fixed; contact the platform team to change them.</p>
+                <p className="mt-1 text-sm text-stone-500">Shown on listings and in matching. Name and map location are fixed.</p>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <Field label="Organization name" htmlFor="set-org-name">
@@ -357,7 +357,7 @@ export default function Settings() {
                   <Field label="Registered map location" htmlFor="set-org-loc">
                     <input id="set-org-loc" className="input bg-forest-50/60" value={`${org.latitude.toFixed(4)}, ${org.longitude.toFixed(4)}`} disabled readOnly />
                   </Field>
-                  <Field label="Area" htmlFor="set-area" required hint="Neighborhood used for matching and map labels. Changing it does not move your registered map coordinates.">
+                  <Field label="Area" htmlFor="set-area" required hint="Label only — does not move your map coordinates.">
                     <select id="set-area" className="select" value={area} onChange={(e) => setArea(e.target.value)}>
                       {!AREAS.some((item) => item.name === area) && area && <option value={area}>{area}</option>}
                       {AREAS.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
@@ -369,14 +369,14 @@ export default function Settings() {
                   <Field label="Full address" htmlFor="set-address" required className="sm:col-span-2">
                     <input id="set-address" className="input" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={255} required />
                   </Field>
-                  <Field label="Description" htmlFor="set-description" className="sm:col-span-2" hint="Tell the network who you are and what kind of food or programme you support.">
+                  <Field label="Description" htmlFor="set-description" className="sm:col-span-2" hint="Who you are and what food you support.">
                     <textarea id="set-description" className="textarea min-h-[80px]" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} />
                   </Field>
                   <Field label="Operating hours" htmlFor="set-hours" hint="e.g. Sun–Fri, 7:00 AM – 7:00 PM.">
                     <input id="set-hours" className="input" value={operatingHours} onChange={(e) => setOperatingHours(e.target.value)} maxLength={120} />
                   </Field>
                   {isDonor && (
-                    <Field label="Default pickup instructions" htmlFor="set-pickup" hint="Pre-fills new listings; you can edit each listing separately.">
+                    <Field label="Default pickup instructions" htmlFor="set-pickup" hint="Pre-fills new listings.">
                       <input id="set-pickup" className="input" value={pickupInstructions} onChange={(e) => setPickupInstructions(e.target.value)} maxLength={1000} placeholder="Where volunteers should go and who to ask for" />
                     </Field>
                   )}
@@ -400,7 +400,7 @@ export default function Settings() {
                       )
                     })}
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-500">{isDonor ? 'Used by FoodBridge to promote your listings to compatible recipient NGOs.' : 'Matching only ranks listings in these categories as compatible with your organization.'}</p>
+                  <p className="mt-2 text-xs text-stone-500">{isDonor ? 'Used to match your listings with NGOs.' : 'Only these categories are matched to you.'}</p>
                 </div>
 
                 {isRecipient && (
@@ -409,7 +409,7 @@ export default function Settings() {
                       <Snowflake className="h-4 w-4 text-sky-700" />
                       <h3 className="text-sm font-bold text-forest-950">Storage capacity</h3>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-stone-500">FoodBridge reserves approved, in-progress donations against this capacity. A request that would exceed free storage is rejected by the server.</p>
+                    <p className="mt-1 text-xs text-stone-500">Approved, in-progress donations reserve this capacity.</p>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                       <Field label="Total storage capacity (kg)" htmlFor="set-storage" required>
                         <input id="set-storage" type="number" min="0.1" step="0.1" className="input" value={storageCapacity} onChange={(e) => setStorageCapacity(e.target.value)} required />
@@ -421,7 +421,7 @@ export default function Settings() {
                         <input type="checkbox" className="mt-0.5 h-4 w-4 accent-forest-800" checked={hasRefrigeration} onChange={(e) => { setHasRefrigeration(e.target.checked); if (!e.target.checked) setRefrigerationCapacity('0') }} />
                         <span>
                           <span className="block text-sm font-bold text-forest-950">We have working cold storage</span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Required to request refrigerated or frozen listings. Cold capacity must be at least the quantity of an approved cold listing; total storage must cover all in-progress approved donations.</span>
+                          <span className="mt-0.5 block text-xs text-stone-500">Needed for chilled or frozen listings.</span>
                         </span>
                       </label>
                     </div>
@@ -437,7 +437,7 @@ export default function Settings() {
                   <Truck className="h-5 w-5 text-forest-700" />
                   <h2 className="text-xl font-semibold text-forest-950">Volunteer availability & capacity</h2>
                 </div>
-                <p className="mt-1 text-sm text-stone-500">RouteRescue only assigns available volunteers whose carrying capacity covers the pickup. Keep this current when your availability changes.</p>
+                <p className="mt-1 text-sm text-stone-500">Only available volunteers within capacity are assigned pickups.</p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <Field label="Vehicle type" htmlFor="set-vehicle" required>
                     <select id="set-vehicle" className="select" value={vehicleType} onChange={(e) => setVehicleType(e.target.value)}>
@@ -445,7 +445,7 @@ export default function Settings() {
                       {VEHICLES.map((item) => <option key={item} value={item}>{item === 'on_foot' ? 'On foot' : item[0].toUpperCase() + item.slice(1)}</option>)}
                     </select>
                   </Field>
-                  <Field label="Maximum carrying capacity (kg)" htmlFor="set-capacity" required hint="Largest single pickup you can transport safely.">
+                  <Field label="Maximum carrying capacity (kg)" htmlFor="set-capacity" required hint="Largest pickup you can carry.">
                     <input id="set-capacity" type="number" min="0.1" step="0.1" className="input" value={maxCapacity} onChange={(e) => setMaxCapacity(e.target.value)} required />
                   </Field>
                   <div className="sm:col-span-2">
@@ -453,11 +453,11 @@ export default function Settings() {
                       <input type="checkbox" className="mt-0.5 h-4 w-4 accent-forest-800" checked={isAvailable} onChange={(e) => setIsAvailable(e.target.checked)} />
                       <span>
                         <span className="block text-sm font-bold text-forest-950">{isAvailable ? 'Available for collection assignments' : 'Not available right now'}</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">When unavailable, RouteRescue will not auto-assign you pickups and you will not appear as an eligible manual choice. Existing assignments are not cancelled automatically.</span>
+                        <span className="mt-0.5 block text-xs text-stone-500">Unavailable volunteers are skipped for new assignments. Existing assignments stay.</span>
                       </span>
                     </label>
                   </div>
-                  <Field label="Base latitude" htmlFor="set-lat" required hint="Used to rank volunteers by distance to the pickup.">
+                  <Field label="Base latitude" htmlFor="set-lat" required>
                     <input id="set-lat" type="number" step="0.0001" min="-90" max="90" className="input" value={baseLatitude} onChange={(e) => setBaseLatitude(e.target.value)} required />
                   </Field>
                   <Field label="Base longitude" htmlFor="set-lng" required>
@@ -472,7 +472,7 @@ export default function Settings() {
                         </button>
                       ))}
                     </div>
-                    <p className="mt-1.5 text-xs text-stone-500">Clicking an area sets your base coordinates to that neighborhood and adds it to your service areas. You can fine-tune coordinates above.</p>
+                    <p className="mt-1.5 text-xs text-stone-500">Sets base coordinates and adds the area to your service areas.</p>
                   </div>
                 </div>
                 <div className="mt-5">
@@ -492,7 +492,7 @@ export default function Settings() {
                       {name} <X className="h-3.5 w-3.5" />
                     </button>
                   ))}
-                  <p className="mt-2 text-xs leading-relaxed text-stone-500">RouteRescue prefers volunteers whose service areas include the pickup area, but remains a single-vehicle planner — it does not coordinate multiple volunteers.</p>
+                  <p className="mt-2 text-xs text-stone-500">RouteRescue prefers volunteers in the pickup area. One vehicle per route.</p>
                 </div>
               </section>
             )}
@@ -515,7 +515,7 @@ export default function Settings() {
                   <KeyRound className="h-5 w-5 text-forest-700" />
                   <h2 className="text-xl font-semibold text-forest-950">Change password</h2>
                 </div>
-                <p className="mt-1 text-sm text-stone-500">Use at least 8 characters with a letter and a number. Demo accounts share a public password, so change it if you create a real account.</p>
+                <p className="mt-1 text-sm text-stone-500">8+ characters with a letter and a number. We email you whenever this account signs in or out, and other devices are signed out when you change your password.</p>
               </div>
               <button type="button" onClick={() => setShowPasswords((v) => !v)} className="btn-ghost btn-sm shrink-0" aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}>
                 {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showPasswords ? 'Hide' : 'Show'}
@@ -558,21 +558,21 @@ export default function Settings() {
               <p className="mt-3 text-xs leading-relaxed text-stone-600">
                 {verified
                   ? isDonor
-                    ? 'Your organization is verified. You can publish surplus listings and receive donation requests.'
-                    : 'Your organization is verified. You can request available food and confirm receipts when deliveries arrive.'
+                    ? 'Verified. You can publish listings and receive donation requests.'
+                    : 'Verified. You can request food and confirm receipts.'
                   : status === 'pending'
-                    ? `Your registration is in the administrator verification queue. ${isDonor ? 'Publishing listings' : 'Requesting donations'} unlocks once verified — you will receive a notification.`
+                    ? `In the admin verification queue. ${isDonor ? 'Publishing' : 'Requesting'} unlocks once verified.`
                     : status === 'rejected'
-                      ? `Your organization was not approved. ${isDonor ? 'Publishing listings' : 'Requesting donations'} is locked until an administrator verifies you.`
-                      : 'Your organization is suspended. Publishing and requesting are locked until an administrator restores access.'}
+                      ? 'Not approved. Access stays locked until an admin verifies you.'
+                      : 'Suspended. Contact an administrator to restore access.'}
               </p>
               {org.verification_note && (
                 <div className="mt-3 rounded-xl bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-600">
                   <strong>Administrator note:</strong> {org.verification_note}
                 </div>
               )}
-              <p className="mt-3 text-[11px] leading-relaxed text-stone-500">Verification is a human administrative decision based on the details you provide. It is not a food-safety certification.</p>
-              {org.is_demo && <p className="mt-3 rounded-lg bg-stone-100 px-3 py-2 text-[11px] leading-relaxed text-stone-600"><strong>Demo organization:</strong> this record is fictional seed data for the FoodBridge demonstration. It does not represent a real partnership.</p>}
+              <p className="mt-3 text-[11px] leading-relaxed text-stone-500">Verification is an admin decision, not food-safety certification.</p>
+              {org.is_demo && <p className="mt-3 rounded-lg bg-stone-100 px-3 py-2 text-[11px] text-stone-600"><strong>Demo organization:</strong> fictional seed data.</p>}
             </section>
           )}
 
@@ -591,7 +591,6 @@ export default function Settings() {
                 <div className="flex justify-between gap-3"><dt className="text-stone-500">Service areas</dt><dd className="text-right font-semibold text-forest-950">{profile.volunteer_profile.service_areas.join(', ') || '—'}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-stone-500">Base</dt><dd className="font-semibold text-forest-950">{profile.volunteer_profile.base_latitude.toFixed(4)}, {profile.volunteer_profile.base_longitude.toFixed(4)}</dd></div>
               </dl>
-              <p className="mt-3 text-[11px] leading-relaxed text-stone-500">Saved details above update this summary. RouteRescue uses base distance, active load, and capacity for automatic assignment.</p>
             </section>
           )}
 
@@ -600,7 +599,7 @@ export default function Settings() {
               <Info className="h-4 w-4" />
               <p className="text-sm font-bold">Time zone & demo data</p>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-stone-600">All times are stored in UTC and displayed in Nepal Time (NPT, UTC+05:45). Seeded demo accounts are labelled where they appear and are separate from real account records.</p>
+            <p className="mt-2.5 text-xs leading-relaxed text-stone-600">Times display in Nepal Time (NPT, UTC+05:45). Seeded demo data is labelled.</p>
             <Link to={role === 'admin' ? '/admin' : role === 'recipient' ? '/discover' : role === 'volunteer' ? '/routes' : '/listings'} className="btn-secondary btn-sm mt-4">Back to workspace</Link>
           </section>
         </div>

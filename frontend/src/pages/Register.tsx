@@ -13,9 +13,9 @@ import type { Role } from '../types'
 type RegisterRole = 'donor' | 'recipient' | 'volunteer'
 
 const ROLE_CARDS: { role: RegisterRole; title: string; text: string; icon: typeof Building2 }[] = [
-  { role: 'donor', title: 'Food business', text: 'Restaurant, bakery, grocery, or kitchen with surplus to share.', icon: Building2 },
-  { role: 'recipient', title: 'NGO / recipient', text: 'Community kitchen, shelter, or food bank that can receive food.', icon: HeartHandshake },
-  { role: 'volunteer', title: 'Volunteer', text: 'Collect approved donations and deliver them to recipients.', icon: Truck },
+  { role: 'donor', title: 'Food business', text: 'Share surplus food.', icon: Building2 },
+  { role: 'recipient', title: 'NGO / recipient', text: 'Receive food for your community.', icon: HeartHandshake },
+  { role: 'volunteer', title: 'Volunteer', text: 'Collect and deliver approved donations.', icon: Truck },
 ]
 
 export default function Register() {
@@ -166,7 +166,7 @@ export default function Register() {
             <p className="eyebrow mb-2">Join FoodBridge</p>
             <h1 className="text-balance text-4xl font-semibold text-forest-950 sm:text-5xl">Create your account</h1>
             <p className="mx-auto mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-stone-600">
-              Choose how you’ll use the platform. Donor and NGO organizations are reviewed by an administrator before they can publish or request food.
+              Donor and NGO accounts are reviewed by an admin before publishing or requesting food.
             </p>
           </div>
 
@@ -239,7 +239,7 @@ export default function Register() {
                 </div>
               </div>
             </div>
-            <p className="mt-2 text-xs text-stone-500">Use at least 8 characters with a letter and a number.</p>
+            <p className="mt-2 text-xs text-stone-500">8+ characters, with a letter and a number.</p>
 
             <div className="my-7 h-px bg-forest-900/[0.08]" />
 
@@ -278,7 +278,6 @@ export default function Register() {
                       <select id="reg-area" className="select" value={form.area} onChange={(e) => update('area', e.target.value)}>
                         {AREAS.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                       </select>
-                      <p className="mt-1.5 text-xs text-stone-500">Used as your pickup or delivery location on the map.</p>
                     </div>
                     <div>
                       <label htmlFor="reg-hours" className="label">Operating hours</label>
@@ -294,7 +293,6 @@ export default function Register() {
                     <div className="mt-5">
                       <p className="label">Surplus categories you typically have</p>
                       <CategoryPicker selected={form.food_categories} onToggle={(value) => toggleList('food_categories', value)} />
-                      <p className="mt-1.5 text-xs text-stone-500">WasteWise uses these categories to structure your surplus forecasts.</p>
                     </div>
                   ) : (
                     <div className="mt-5 space-y-5">
@@ -306,7 +304,6 @@ export default function Register() {
                         <div>
                           <label htmlFor="reg-storage" className="label">Storage capacity (kg) <span className="text-clay-600">*</span></label>
                           <input id="reg-storage" type="number" min={1} step="1" className="input" value={form.storage_capacity_kg} onChange={(e) => update('storage_capacity_kg', e.target.value)} required />
-                          <p className="mt-1.5 text-xs text-stone-500">Matching reserves capacity for approved, in-progress donations.</p>
                         </div>
                         <div>
                           <label htmlFor="reg-cold" className="label">Refrigeration capacity (kg)</label>
@@ -317,13 +314,13 @@ export default function Register() {
                         <input type="checkbox" className="mt-0.5 h-4 w-4 accent-forest-800" checked={form.has_refrigeration} onChange={(e) => update('has_refrigeration', e.target.checked)} />
                         <span>
                           <span className="block text-sm font-semibold text-forest-950">We have working refrigeration</span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Required to request chilled or frozen listings such as dairy and prepared meals.</span>
+                          <span className="mt-0.5 block text-xs text-stone-500">Needed for chilled or frozen listings.</span>
                         </span>
                       </label>
                     </div>
                   )}
                   <div className="mt-6 rounded-xl border border-amber-500/20 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-600">
-                    New organization accounts start as <strong>pending verification</strong>. An administrator reviews your details before you can {role === 'donor' ? 'publish listings' : 'request donations'}.
+                    New organizations start as <strong>pending verification</strong>. An admin reviews your details before you can {role === 'donor' ? 'publish listings' : 'request donations'}.
                   </div>
                 </motion.div>
               ) : (
@@ -349,7 +346,6 @@ export default function Register() {
                       <select id="reg-base" className="select" value={form.area} onChange={(e) => update('area', e.target.value)}>
                         {AREAS.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                       </select>
-                      <p className="mt-1.5 text-xs text-stone-500">RouteRescue starts each run from this area. You can change it in Settings.</p>
                     </div>
                   </div>
                   <div className="mt-5">
@@ -372,14 +368,14 @@ export default function Register() {
                     </div>
                   </div>
                   <div className="mt-6 rounded-xl border border-forest-900/10 bg-forest-50 px-4 py-3 text-xs leading-relaxed text-forest-800">
-                    Volunteers can accept assignments immediately. RouteRescue assigns up to four active stops per volunteer and checks that your carrying capacity fits the pickup.
+                    Volunteer accounts are active immediately. RouteRescue assigns up to four active stops and checks carrying capacity.
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
             <div className="mt-8 flex flex-col-reverse gap-3 border-t border-forest-900/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-stone-500">By creating an account you agree to handle food safely and follow applicable local requirements.</p>
+              <p className="text-xs text-stone-500">You agree to handle food safely and follow local requirements.</p>
               <button type="submit" disabled={submitting} className="btn-primary btn-lg shrink-0">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {submitting ? 'Creating account…' : 'Create account'}

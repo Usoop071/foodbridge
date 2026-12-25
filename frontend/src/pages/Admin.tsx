@@ -287,7 +287,7 @@ export default function Admin() {
       <PageHeader
         eyebrow="Administration"
         title="Platform operations"
-        description="Verify organizations, moderate listings and reports, manage accounts, and follow every consequential action in the audit trail."
+        description="Verify organizations, moderate listings and reports, and review the audit trail."
         actions={<button onClick={() => load(tab)} disabled={loading} className="btn-secondary"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</button>}
       />
 
@@ -302,10 +302,10 @@ export default function Admin() {
         ) : overview ? (
           <>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Pending verifications" icon={ShieldCheck} tone={overview.pending_verifications > 0 ? 'amber' : 'forest'} value={overview.pending_verifications} helper="Organizations waiting for a verification decision" />
-              <StatCard label="Open reports" icon={Flag} tone={overview.open_reports > 0 ? 'clay' : 'plain'} value={overview.open_reports} helper="Safety, accuracy, or misuse reports needing review" />
-              <StatCard label="Active listings" icon={ClipboardList} tone="plain" value={overview.active_listings} helper={`${overview.pending_requests} pending donation requests`} />
-              <StatCard label="Confirmed distributed" icon={PackageCheck} tone="forest" value={kg(overview.completed_kg)} helper={`${overview.completed_donations} completed rescues with recipient-confirmed receipts`} />
+              <StatCard label="Pending verifications" icon={ShieldCheck} tone={overview.pending_verifications > 0 ? 'amber' : 'forest'} value={overview.pending_verifications} helper="Awaiting a decision" />
+              <StatCard label="Open reports" icon={Flag} tone={overview.open_reports > 0 ? 'clay' : 'plain'} value={overview.open_reports} helper="Awaiting moderation" />
+              <StatCard label="Active listings" icon={ClipboardList} tone="plain" value={overview.active_listings} helper={`${overview.pending_requests} pending requests`} />
+              <StatCard label="Confirmed distributed" icon={PackageCheck} tone="forest" value={kg(overview.completed_kg)} helper={`${overview.completed_donations} confirmed rescues`} />
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-12">
@@ -315,7 +315,7 @@ export default function Admin() {
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="flex items-start gap-3">
                         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
-                        <p><strong>{overview.pending_verifications} {overview.pending_verifications === 1 ? 'organization is' : 'organizations are'} awaiting verification.</strong> Donors cannot publish listings and NGOs cannot request donations until verified.</p>
+                        <p><strong>{overview.pending_verifications} {overview.pending_verifications === 1 ? 'organization is' : 'organizations are'} awaiting verification.</strong> Publishing and requesting stay locked until approved.</p>
                       </div>
                       <button onClick={() => setTab('verification')} className="btn-secondary btn-sm shrink-0">Review queue <ArrowRight className="h-3.5 w-3.5" /></button>
                     </div>
@@ -326,7 +326,7 @@ export default function Admin() {
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="flex items-start gap-3">
                         <Flag className="mt-0.5 h-5 w-5 shrink-0" />
-                        <p><strong>{overview.open_reports} open {overview.open_reports === 1 ? 'report needs' : 'reports need'} moderation.</strong> Review the listing details and decide whether to resolve, dismiss, or withdraw the listing.</p>
+                        <p><strong>{overview.open_reports} open {overview.open_reports === 1 ? 'report needs' : 'reports need'} moderation.</strong></p>
                       </div>
                       <button onClick={() => setTab('reports')} className="btn-secondary btn-sm shrink-0">Open reports <ArrowRight className="h-3.5 w-3.5" /></button>
                     </div>
@@ -409,7 +409,7 @@ export default function Admin() {
                 <section className="rounded-2xl bg-forest-950 p-5 text-cream sm:p-6">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest-300">Moderation principle</p>
                   <h2 className="mt-1 font-display text-xl font-semibold">Verify people, not just paperwork</h2>
-                  <p className="mt-2 text-xs leading-relaxed text-forest-100/70">Verification is a human administrative decision. FoodBridge does not automatically verify organizations, certify food safety, or treat an unexpired deadline as proof that food is safe. Every verification, withdrawal, and report decision is recorded in the audit log.</p>
+                  <p className="mt-2 text-xs leading-relaxed text-forest-100/70">Verification is a human decision. FoodBridge never auto-verifies organizations or certifies food safety. Every decision is logged.</p>
                 </section>
               </div>
             </div>
@@ -425,11 +425,11 @@ export default function Admin() {
               <InlineAlert tone="info" className="mb-5">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
-                  <p className="text-xs leading-relaxed">Review each organization’s contact details, area, and profile before deciding. Approving unlocks publishing for donors or requesting for recipient NGOs. The organization receives your note as a notification.</p>
+                  <p className="text-xs leading-relaxed">Review the details before deciding. Approval unlocks publishing or requesting; the organization receives your note.</p>
                 </div>
               </InlineAlert>
               {filteredOrgs.length === 0 ? (
-                <div className="card"><EmptyState icon={CheckCircle2} title="Verification queue is clear" description="No organizations are waiting for review. New donor and recipient registrations will appear here." action={<button onClick={() => setTab('organizations')} className="btn-secondary">View all organizations</button>} /></div>
+                <div className="card"><EmptyState icon={CheckCircle2} title="Verification queue is clear" description="New donor and NGO registrations will appear here." action={<button onClick={() => setTab('organizations')} className="btn-secondary">View all organizations</button>} /></div>
               ) : (
                 <div className="grid gap-5 lg:grid-cols-2">
                   {filteredOrgs.map((org) => (
@@ -698,7 +698,7 @@ export default function Admin() {
           <InlineAlert tone="info" className="mb-5">
             <div className="flex items-start gap-2.5">
               <History className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
-              <p className="text-xs leading-relaxed">The audit log records verifications, listing lifecycle changes, request decisions, collection handovers, receipt confirmations, waste redirects, profile updates, and administrative actions. Timestamps are shown in Nepal Time.</p>
+              <p className="text-xs leading-relaxed">Verifications, listings, requests, handovers, receipts, redirects, and admin actions. Times shown in NPT.</p>
             </div>
           </InlineAlert>
           {loading && !audit ? <SkeletonRows rows={5} /> : !audit || audit.length === 0 ? (
@@ -751,12 +751,12 @@ export default function Admin() {
           )}
           <InlineAlert tone={verifyTarget?.status === 'verified' ? 'info' : 'warning'}>
             {verifyTarget?.status === 'verified'
-              ? 'Verifying unlocks publishing for this donor or requesting for this NGO. Make sure you have confirmed the organization is legitimate and its contact details are plausible.'
+              ? 'Unlocks publishing or requesting. Confirm the organization is legitimate first.'
               : verifyTarget?.status === 'rejected'
-                ? 'Rejecting keeps publishing and requesting locked and tells the organization why. They can correct details and ask for review again.'
-                : 'Suspending immediately blocks publishing and requesting. Existing listings remain visible to administrators and can be withdrawn separately.'}
+                ? 'Keeps access locked and tells the organization why.'
+                : 'Blocks publishing and requesting. Existing listings remain for admin review.'}
           </InlineAlert>
-          <Field label="Note to organization" htmlFor="verify-note" hint={verifyTarget?.status === 'verified' ? 'Optional. Appears in the organization’s notification and verification note.' : 'Strongly recommended — explain what needs to change or why access is suspended.'}>
+          <Field label="Note to organization" htmlFor="verify-note" hint={verifyTarget?.status === 'verified' ? 'Optional. Included in the notification.' : 'Recommended — explain what needs to change.'}>
             <textarea id="verify-note" className="textarea min-h-[90px]" value={verifyNote} onChange={(e) => setVerifyNote(e.target.value)} maxLength={500} placeholder={verifyTarget?.status === 'verified' ? 'e.g. Contact details confirmed by phone.' : 'e.g. Please provide a working phone number and a clearer address.'} />
           </Field>
           {actionError && <InlineAlert tone="danger">{actionError}</InlineAlert>}
@@ -777,9 +777,9 @@ export default function Admin() {
         }
       >
         <p className="text-sm leading-relaxed text-stone-600">
-          “{withdrawTarget?.title}” ({withdrawTarget ? kg(withdrawTarget.quantity_kg) : ''}) by {withdrawTarget?.organization.name} will be removed from ShareShelf and recipient feeds. Pending or approved requests will be expired, any not-yet-collected assignment will be cancelled, and the donor and affected users notified. <strong className="text-forest-950">This cannot be undone.</strong>
+          Remove “{withdrawTarget?.title}” ({withdrawTarget ? kg(withdrawTarget.quantity_kg) : ''}) from ShareShelf? Open requests expire and any uncollected assignment is cancelled. <strong className="text-forest-950">This cannot be undone.</strong>
         </p>
-        {withdrawTarget && <p className="mt-3 rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600">If collection is already marked collected or delivered, withdrawal is blocked to protect the in-progress handover and receipt record.</p>}
+        {withdrawTarget && <p className="mt-3 rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600">Withdrawal is blocked once food is collected or delivered.</p>}
         {actionError && <InlineAlert tone="danger" className="mt-4">{actionError}</InlineAlert>}
       </Modal>
 
@@ -806,14 +806,14 @@ export default function Admin() {
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-clay-600" checked={reportWithdraw} onChange={(e) => setReportWithdraw(e.target.checked)} />
               <span>
                 <span className="block text-sm font-bold text-forest-950">Also withdraw the listing</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Use when the concern is confirmed and the food should not proceed through donation. Open requests and active assignments are closed. Not available once the listing is collected, delivered, completed, expired, withdrawn, or redirected.</span>
+                <span className="mt-0.5 block text-xs text-stone-500">Closes open requests and active assignments. Unavailable once collected, delivered, completed, expired, withdrawn, or redirected.</span>
               </span>
             </label>
           )}
           {reportAction === 'dismiss' && (
-            <InlineAlert tone="info">Dismissing closes the report without changing the listing. The reporter is notified with your note.</InlineAlert>
+            <InlineAlert tone="info">Closes the report without changing the listing. The reporter is notified.</InlineAlert>
           )}
-          <Field label="Resolution note" htmlFor="report-note" required={reportAction === 'resolve'} hint="Record what you checked and why. This is shared with the reporter and kept in the audit trail.">
+          <Field label="Resolution note" htmlFor="report-note" required={reportAction === 'resolve'} hint="Shared with the reporter and kept in the audit trail.">
             <textarea id="report-note" className="textarea min-h-[90px]" value={reportNote} onChange={(e) => setReportNote(e.target.value)} maxLength={800} placeholder={reportAction === 'resolve' ? 'e.g. Contacted the donor; packaging was damaged in storage and the listing has been withdrawn for composting.' : 'e.g. No safety or accuracy issue found; listing details match the food on inspection.'} />
           </Field>
           {actionError && <InlineAlert tone="danger">{actionError}</InlineAlert>}
@@ -838,10 +838,10 @@ export default function Admin() {
       >
         <p className="text-sm leading-relaxed text-stone-600">
           {userTarget?.is_active
-            ? `${userTarget?.full_name} (${userTarget?.email}) will be signed out and blocked from signing in on their next request. Their organization, listings, requests, and audit history are preserved.`
+            ? `${userTarget?.full_name} (${userTarget?.email}) will be blocked from signing in. Their records are preserved.`
             : `${userTarget?.full_name} (${userTarget?.email}) will be able to sign in and use FoodBridge again.`}
         </p>
-        <p className="mt-3 rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600">The user receives a notification about this change. You cannot deactivate your own administrator account.</p>
+        <p className="mt-3 rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600">The user is notified. You cannot deactivate your own account.</p>
         {actionError && <InlineAlert tone="danger" className="mt-4">{actionError}</InlineAlert>}
       </Modal>
     </div>

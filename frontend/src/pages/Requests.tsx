@@ -231,8 +231,8 @@ export default function Requests() {
         title={isRecipient ? 'My requests' : 'Donation requests'}
         description={
           isRecipient
-            ? 'Track every request you submit. When a delivery arrives, inspect the food and confirm receipt — that is the step that counts it as rescued.'
-            : 'Review requests from verified recipient NGOs. Approving one reserves the listing, closes competing requests, and can dispatch a volunteer automatically.'
+            ? 'Track requests and confirm receipt when food arrives.'
+            : 'Review NGO requests. Approving one closes the others and can dispatch a volunteer.'
         }
         actions={isRecipient ? <Link to="/discover" className="btn-primary"><Send className="h-4 w-4" /> Find surplus food</Link> : undefined}
       />
@@ -241,7 +241,7 @@ export default function Requests() {
         <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-clay-500/25 bg-clay-50 px-4 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <PackageCheck className="mt-0.5 h-5 w-5 shrink-0 text-clay-600" />
-            <p className="text-sm leading-relaxed text-forest-950"><strong>{counts.awaiting} {counts.awaiting === 1 ? 'delivery is' : 'deliveries are'} awaiting your receipt confirmation.</strong> Inspect the food, then confirm receipt so it counts as rescued.</p>
+            <p className="text-sm leading-relaxed text-forest-950"><strong>{counts.awaiting} {counts.awaiting === 1 ? 'delivery is' : 'deliveries are'} awaiting your receipt confirmation.</strong> Inspect the food, then confirm.</p>
           </div>
           <button onClick={() => setTab('awaiting')} className="btn-clay btn-sm shrink-0">Show awaiting receipt</button>
         </div>
@@ -262,9 +262,9 @@ export default function Requests() {
             description={
               counts.all === 0
                 ? isRecipient
-                  ? 'Browse recommended surplus near your organization and request what your storage can accept.'
-                  : 'When recipient NGOs request your listings, they will appear here for approval.'
-                : 'Choose another tab to see more requests.'
+                  ? 'Browse recommended surplus and request what you can store.'
+                  : 'New requests from recipient NGOs will appear here.'
+                : 'Choose another tab.'
             }
             action={counts.all === 0 && isRecipient ? <Link to="/discover" className="btn-primary"><Send className="h-4 w-4" /> Discover surplus</Link> : <button onClick={() => setTab('all')} className="btn-secondary">View all requests</button>}
           />
@@ -349,17 +349,17 @@ export default function Requests() {
         }
       >
         <div className="space-y-4">
-          <InlineAlert tone="info">Approving reserves the listing for {approveTarget?.recipient_organization.name}. Any other pending requests for this listing are automatically declined and their organizations notified.</InlineAlert>
+          <InlineAlert tone="info">Approving reserves the listing for {approveTarget?.recipient_organization.name} and declines other pending requests.</InlineAlert>
           <div>
             <p className="label">Volunteer assignment</p>
             <div className="space-y-2">
               <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'auto' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
                 <input type="radio" name="req-assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'auto'} onChange={() => setAssignMode('auto')} />
-                <span><span className="block text-sm font-bold text-forest-950">Auto-assign the best available volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">RouteRescue ranks volunteers by distance to pickup, active load, and carrying capacity, then plans one combined route.</span></span>
+                <span><span className="block text-sm font-bold text-forest-950">Auto-assign the best available volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Ranks volunteers by distance, load, and capacity, then plans the route.</span></span>
               </label>
               <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'manual' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
                 <input type="radio" name="req-assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'manual'} onChange={() => { setAssignMode('manual'); if (!volunteerId) { const first = volunteers.find((v) => v.eligible); if (first) setVolunteerId(String(first.volunteer_id)) } }} />
-                <span><span className="block text-sm font-bold text-forest-950">Choose a volunteer myself</span><span className="mt-0.5 block text-xs text-stone-500">Only volunteers with enough capacity and fewer than 4 active stops are selectable.</span></span>
+                <span><span className="block text-sm font-bold text-forest-950">Choose a volunteer myself</span><span className="mt-0.5 block text-xs text-stone-500">Only eligible volunteers with capacity and under 4 stops.</span></span>
               </label>
             </div>
           </div>
@@ -377,7 +377,7 @@ export default function Requests() {
                   ))}
                 </select>
               )}
-              {!volunteersLoading && volunteers.length === 0 && <p className="mt-1.5 text-xs leading-relaxed text-amber-600">No eligible volunteers are loaded right now. Use auto-assign, or approve and dispatch from the listing page afterwards.</p>}
+              {!volunteersLoading && volunteers.length === 0 && <p className="mt-1.5 text-xs leading-relaxed text-amber-600">No eligible volunteers right now. Use auto-assign or dispatch from the listing later.</p>}
             </Field>
           )}
           <Field label="Note to recipient (optional)" htmlFor="req-decision-note">
@@ -403,7 +403,7 @@ export default function Requests() {
         }
       >
         <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-stone-600">The listing stays available for other recipients, and {rejectTarget?.recipient_organization.name} will be notified.</p>
+          <p className="text-sm leading-relaxed text-stone-600">The listing stays available and {rejectTarget?.recipient_organization.name} is notified.</p>
           <Field label="Reason (optional)" htmlFor="req-reject-note">
             <textarea id="req-reject-note" className="textarea min-h-[80px]" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} maxLength={500} placeholder="A short note helps the recipient plan." />
           </Field>
@@ -426,17 +426,17 @@ export default function Requests() {
       >
         <div className="space-y-4">
           <InlineAlert tone="warning">
-            Only confirm after you have physically received and inspected the food. Confirmation records {receiptTarget ? kg(receiptTarget.quantity_kg) : 'this quantity'} as successfully distributed and completes the rescue. If something is wrong, do not confirm — report the listing instead.
+            Confirm only after receiving and inspecting the food. This records {receiptTarget ? kg(receiptTarget.quantity_kg) : 'this quantity'} as distributed. If something is wrong, report the listing instead.
           </InlineAlert>
-          <Field label="Received and inspected by" htmlFor="received-by" required hint="Full name of the person at your organization who accepted the food.">
+          <Field label="Received and inspected by" htmlFor="received-by" required hint="Person at your organization who accepted the food.">
             <input id="received-by" className="input" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} maxLength={120} placeholder="e.g. Sita Karki" />
           </Field>
-          <Field label="Receipt note (optional)" htmlFor="receipt-note" hint="Quantity counted, condition, storage location, or anything worth recording.">
+          <Field label="Receipt note (optional)" htmlFor="receipt-note" hint="Condition, storage location, or any concern.">
             <textarea id="receipt-note" className="textarea min-h-[76px]" value={receiptNote} onChange={(e) => setReceiptNote(e.target.value)} maxLength={800} placeholder="e.g. All boxes received in good condition and moved to the cold room." />
           </Field>
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-forest-900/10 bg-forest-50/60 px-4 py-3">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-forest-800" checked={conditionAccepted} onChange={(e) => setConditionAccepted(e.target.checked)} />
-            <span className="text-xs leading-relaxed text-stone-600"><strong className="block text-sm text-forest-950">I inspected the food and accept its condition</strong>Packaging, temperature, smell, and appearance were acceptable at handover.</span>
+            <span className="text-xs leading-relaxed text-stone-600"><strong className="block text-sm text-forest-950">I inspected the food and accept its condition</strong>Packaging, temperature, smell, and appearance were acceptable.</span>
           </label>
           {actionError && <InlineAlert tone="danger">{actionError}</InlineAlert>}
         </div>
@@ -455,7 +455,7 @@ export default function Requests() {
           </>
         }
       >
-        <p className="text-sm leading-relaxed text-stone-600">Your pending request for {cancelTarget ? kg(cancelTarget.quantity_kg) : ''} of “{cancelTarget?.listing.title}” will be withdrawn and the donor notified. You can submit a new request while the listing is still available.</p>
+        <p className="text-sm leading-relaxed text-stone-600">This withdraws your pending request for {cancelTarget ? kg(cancelTarget.quantity_kg) : ''} of “{cancelTarget?.listing.title}” and notifies the donor.</p>
         {actionError && <InlineAlert tone="danger" className="mt-4">{actionError}</InlineAlert>}
       </Modal>
     </div>

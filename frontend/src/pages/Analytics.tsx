@@ -58,22 +58,22 @@ const COPY: Record<string, { eyebrow: string; title: string; description: string
   platform: {
     eyebrow: 'Platform analytics',
     title: 'Impact across FoodBridge',
-    description: 'Live metrics computed from listing records, confirmed receipts, collection handovers, and documented waste diversions across the whole platform.',
+    description: 'Confirmed receipts and documented waste diversions across the platform.',
   },
   donor: {
     eyebrow: 'Donor analytics',
     title: 'Your surplus, measured honestly',
-    description: 'What your organization listed, what was actually collected and received, and what was redirected or expired. Only recipient-confirmed receipts count as distributed.',
+    description: 'What you listed, what was received, and what was redirected. Only confirmed receipts count.',
   },
   recipient: {
     eyebrow: 'Recipient analytics',
     title: 'What your organization received',
-    description: 'Approved requests, receipts your team confirmed, and the collection performance behind them. Requested food is never counted until you confirm receipt.',
+    description: 'Approved requests, confirmed receipts, and collection performance.',
   },
   volunteer: {
     eyebrow: 'Volunteer impact',
     title: 'Every handover you made possible',
-    description: 'Confirmed deliveries, distance covered, and pickup-to-delivery timing from your own collection assignments.',
+    description: 'Confirmed deliveries, distance, and timing from your assignments.',
   },
 }
 
@@ -230,7 +230,7 @@ export default function Analytics() {
               <div className="flex items-start gap-2.5">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
                 <p className="text-xs leading-relaxed">
-                  This view includes <strong>seeded demo records</strong> alongside any real account activity. Demo listings, completed donations, and waste records are fictional illustrations for Kathmandu Valley; they are not real partnerships or real-world impact.
+                  Includes clearly labelled <strong>demo records</strong>. They are fictional and not real-world impact.
                 </p>
               </div>
             </InlineAlert>
@@ -240,26 +240,26 @@ export default function Analytics() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {role !== 'recipient' && role !== 'volunteer' && (
               <>
-                <StatCard label="Actually distributed" icon={PackageCheck} tone="forest" loading={loading} value={kg(m.distributed_kg)} helper="Only completed rescues with recipient-confirmed receipts. Listed food is never included." />
-                <StatCard label="Listed surplus" icon={Utensils} tone="plain" loading={loading} value={kg(m.listed_kg)} helper={`${m.total_listings} listings recorded · ${m.active_listings} still active`} />
-                <StatCard label="Success rate" icon={TrendingUp} tone="amber" loading={loading} value={pct(m.success_rate)} helper={`${m.completed_donations} completed vs ${m.expired_donations} expired and ${m.redirected_donations} redirected`} />
-                <StatCard label="Redirected to processing" icon={Recycle} tone="clay" loading={loading} value={kg(m.redirected_kg)} helper="Separate from rescued food; tracked by processing pathway" />
+                <StatCard label="Actually distributed" icon={PackageCheck} tone="forest" loading={loading} value={kg(m.distributed_kg)} helper="Recipient-confirmed receipts only" />
+                <StatCard label="Listed surplus" icon={Utensils} tone="plain" loading={loading} value={kg(m.listed_kg)} helper={`${m.total_listings} listings · ${m.active_listings} active`} />
+                <StatCard label="Success rate" icon={TrendingUp} tone="amber" loading={loading} value={pct(m.success_rate)} helper={`${m.completed_donations} completed · ${m.expired_donations} expired · ${m.redirected_donations} redirected`} />
+                <StatCard label="Redirected to processing" icon={Recycle} tone="clay" loading={loading} value={kg(m.redirected_kg)} helper="Tracked separately from rescued food" />
               </>
             )}
             {role === 'recipient' && (
               <>
-                <StatCard label="Food received" icon={PackageCheck} tone="forest" loading={loading} value={kg(m.distributed_kg)} helper="Only requests where your organization confirmed receipt." />
-                <StatCard label="Requested (approved)" icon={Activity} tone="plain" loading={loading} value={kg(m.requested_kg)} helper={`${m.requests_total} requests submitted in this range`} />
-                <StatCard label="Completed donations" icon={CheckCircle2} tone="amber" loading={loading} value={m.completed_donations} helper={`${m.expired_donations} requests expired before completion`} />
-                <StatCard label="Average donor decision" icon={Clock3} tone="plain" loading={loading} value={m.avg_match_hours != null ? `${num(m.avg_match_hours, 1)} h` : '—'} helper="Mean time from request submission to donor approval" />
+                <StatCard label="Food received" icon={PackageCheck} tone="forest" loading={loading} value={kg(m.distributed_kg)} helper="Confirmed by your organization" />
+                <StatCard label="Requested (approved)" icon={Activity} tone="plain" loading={loading} value={kg(m.requested_kg)} helper={`${m.requests_total} requests in this range`} />
+                <StatCard label="Completed donations" icon={CheckCircle2} tone="amber" loading={loading} value={m.completed_donations} helper={`${m.expired_donations} expired before completion`} />
+                <StatCard label="Average donor decision" icon={Clock3} tone="plain" loading={loading} value={m.avg_match_hours != null ? `${num(m.avg_match_hours, 1)} h` : '—'} helper="Request to donor approval" />
               </>
             )}
             {role === 'volunteer' && (
               <>
-                <StatCard label="Confirmed deliveries" icon={PackageCheck} tone="forest" loading={loading} value={m.successful_deliveries} helper="Assignments completed with recipient-confirmed receipt." />
-                <StatCard label="Collected by you" icon={Truck} tone="plain" loading={loading} value={kg(m.collected_kg)} helper={`${kg(m.distributed_kg)} confirmed delivered in this range`} />
-                <StatCard label="Distance collected" icon={RouteIcon} tone="amber" loading={loading} value={`${num(m.collection_distance_km, 1)} km`} helper="Route distance on your completed assignments" />
-                <StatCard label="On-time rate" icon={Clock3} tone="plain" loading={loading} value={pct(perf.on_time_rate)} helper={`${perf.on_time_deliveries} of ${perf.deliveries_in_window} deliveries before the safe deadline`} />
+                <StatCard label="Confirmed deliveries" icon={PackageCheck} tone="forest" loading={loading} value={m.successful_deliveries} helper="With recipient-confirmed receipt" />
+                <StatCard label="Collected by you" icon={Truck} tone="plain" loading={loading} value={kg(m.collected_kg)} helper={`${kg(m.distributed_kg)} confirmed delivered`} />
+                <StatCard label="Distance collected" icon={RouteIcon} tone="amber" loading={loading} value={`${num(m.collection_distance_km, 1)} km`} helper="Across completed assignments" />
+                <StatCard label="On-time rate" icon={Clock3} tone="plain" loading={loading} value={pct(perf.on_time_rate)} helper={`${perf.on_time_deliveries} of ${perf.deliveries_in_window} before deadline`} />
               </>
             )}
           </div>
@@ -271,7 +271,7 @@ export default function Analytics() {
                 <div>
                   <p className="eyebrow">Trend</p>
                   <h2 className="mt-0.5 text-xl font-semibold text-forest-950">{volumeTitle}</h2>
-                  <p className="mt-0.5 text-xs text-stone-500">Daily totals in kilograms over the last {data.range_days} days · hover for exact values</p>
+                  <p className="mt-0.5 text-xs text-stone-500">Daily kilograms · last {data.range_days} days</p>
                 </div>
                 <BarChart3 className="hidden h-5 w-5 text-forest-600 sm:block" />
               </div>
@@ -312,7 +312,7 @@ export default function Analytics() {
                 <EmptyState
                   icon={BarChart3}
                   title="No activity recorded in this period"
-                  description={role === 'recipient' ? 'Approved requests and confirmed receipts in the selected range will be charted here.' : 'Completed donations, listings, and redirected food in the selected range will be charted here.'}
+                  description="Activity in the selected range will be charted here."
                 />
               )}
             </section>
@@ -344,7 +344,7 @@ export default function Analytics() {
                 <div className="mt-2 flex items-center justify-between text-sm"><span className="text-stone-500">Completed distance</span><span className="font-bold text-forest-950">{num(m.collection_distance_km, 1)} km</span></div>
               </div>
               <p className="mt-4 text-[11px] leading-relaxed text-stone-500">
-                On-time means delivered before the listing’s safe deadline. Durations are pickup-to-delivery timestamps confirmed by volunteers, not live traffic predictions. Single-vehicle routes only.
+                On-time means delivered before the safe deadline. Durations come from volunteer timestamps, not traffic predictions.
               </p>
             </section>
           </div>
@@ -354,8 +354,8 @@ export default function Analytics() {
             <section className="card overflow-hidden xl:col-span-7">
               <div className="border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                 <p className="eyebrow">By food category</p>
-                <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Where the kilograms went</h2>
-                <p className="mt-0.5 text-xs text-stone-500">{role === 'recipient' ? 'Received kilograms by category' : role === 'volunteer' ? 'Confirmed delivered kilograms by category' : 'Listed, confirmed-distributed, and waste-redirected kilograms'}</p>
+                <h2 className="mt-0.5 text-xl font-semibold text-forest-950">By food category</h2>
+                <p className="mt-0.5 text-xs text-stone-500">{role === 'recipient' ? 'Received kilograms' : role === 'volunteer' ? 'Confirmed delivered kilograms' : 'Listed, distributed, and redirected kilograms'}</p>
               </div>
               {categoryData.length > 0 ? (
                 <div className="h-[300px] px-2 pb-4 pt-5 sm:px-4">
@@ -373,7 +373,7 @@ export default function Analytics() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <EmptyState icon={Utensils} title="No category data in this period" description="Completed, listed, or redirected donations in the selected range will be broken down by food category here." />
+                <EmptyState icon={Utensils} title="No category data in this period" />
               )}
             </section>
 
@@ -381,7 +381,7 @@ export default function Analytics() {
               <div className="border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                 <p className="eyebrow">Record status</p>
                 <h2 className="mt-0.5 text-xl font-semibold text-forest-950">{role === 'recipient' || role === 'volunteer' ? 'Request / assignment status' : 'Listing status mix'}</h2>
-                <p className="mt-0.5 text-xs text-stone-500">All records in scope, regardless of date range</p>
+                <p className="mt-0.5 text-xs text-stone-500">All records in scope</p>
               </div>
               {statusData.length > 0 ? (
                 <div className="grid items-center gap-2 p-4 sm:grid-cols-2">
@@ -420,10 +420,10 @@ export default function Analytics() {
                 <div className="border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                   <p className="eyebrow">Receiving organizations</p>
                   <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Top recipients by confirmed food</h2>
-                  <p className="mt-0.5 text-xs text-stone-500">Ranked by actually distributed kilograms in the selected range</p>
+                  <p className="mt-0.5 text-xs text-stone-500">Ranked by confirmed kilograms</p>
                 </div>
                 {data.top_recipients.length === 0 ? (
-                  <EmptyState icon={MapPin} title="No confirmed deliveries to recipients yet" description="Recipient organizations appear here once they confirm receipt of a delivered donation in this period." />
+                  <EmptyState icon={MapPin} title="No confirmed deliveries yet" description="Recipients appear here once they confirm receipt." />
                 ) : (
                   <div className="divide-y divide-forest-900/[0.06]">
                     {data.top_recipients.map((recipient, index) => (
@@ -458,10 +458,10 @@ export default function Analytics() {
                 ))}
               </dl>
               <div className="mt-5 grid gap-2.5 rounded-xl bg-forest-50 p-4 text-xs leading-relaxed text-stone-600 sm:grid-cols-2">
-                <p><strong className="text-forest-950">Not counted as rescued:</strong> available or reserved listings, approved-but-undelivered requests, and food marked delivered before the recipient confirms receipt.</p>
-                <p><strong className="text-forest-950">Waste diversions:</strong> redirected and expired quantities are reported separately and never added to distributed kilograms or meals equivalent.</p>
-                <p><strong className="text-forest-950">Demo data:</strong> seeded records are fictional. {data.includes_demo_data ? 'They are included in this view and flagged.' : 'None are included in the current view.'}</p>
-                <p><strong className="text-forest-950">Time zone:</strong> days are grouped by UTC date from stored timestamps; the UI displays Nepal Time. Metrics refresh on load and are not streamed live.</p>
+                <p><strong className="text-forest-950">Not counted as rescued:</strong> listed, undelivered, or unconfirmed food.</p>
+                <p><strong className="text-forest-950">Waste diversions:</strong> reported separately, never added to distributed kilograms.</p>
+                <p><strong className="text-forest-950">Demo data:</strong> fictional. {data.includes_demo_data ? 'Included and labelled in this view.' : 'None in this view.'}</p>
+                <p><strong className="text-forest-950">Time zone:</strong> grouped by UTC date; displayed in Nepal Time.</p>
               </div>
             </section>
           </div>

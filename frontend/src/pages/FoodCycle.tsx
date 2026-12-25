@@ -303,7 +303,7 @@ export default function FoodCycle() {
       <PageHeader
         eyebrow="FoodCycle · waste decision engine"
         title="Screen food before it becomes waste"
-        description="A transparent rule-based screen that separates food suitable for donation review from food that needs inspection or should go to an approved waste pathway. It never certifies food as safe."
+        description="Rule-based screening for donation review, inspection, or a safe waste pathway. Never a food-safety certificate."
         actions={
           canRecord ? (
             <Link to="/listings" className="btn-secondary"><Leaf className="h-4 w-4" /> My listings</Link>
@@ -315,9 +315,9 @@ export default function FoodCycle() {
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {[
-          { icon: CheckCircle2, title: 'Eligible for donation review', text: 'No red flags from the screening rules. Still inspect at handover.', tone: 'text-forest-700 bg-forest-50' },
-          { icon: Stethoscope, title: 'Requires inspection', text: 'Pause donation until a trained person reviews condition and storage.', tone: 'text-amber-600 bg-amber-50' },
-          { icon: XCircle, title: 'Not suitable for human use', text: 'Divert to an approved processing pathway and record the quantity.', tone: 'text-clay-600 bg-clay-50' },
+          { icon: CheckCircle2, title: 'Eligible for donation review', text: 'No red flags. Still inspect at handover.', tone: 'text-forest-700 bg-forest-50' },
+          { icon: Stethoscope, title: 'Requires inspection', text: 'Pause until a trained person inspects it.', tone: 'text-amber-600 bg-amber-50' },
+          { icon: XCircle, title: 'Not suitable for human use', text: 'Redirect to an approved pathway.', tone: 'text-clay-600 bg-clay-50' },
         ].map((item) => (
           <div key={item.title} className="card flex items-start gap-3 p-4">
             <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', item.tone)}><item.icon className="h-[18px] w-[18px]" /></span>
@@ -342,7 +342,7 @@ export default function FoodCycle() {
             </div>
 
             {canRecord && (
-              <Field label="Listing to screen" htmlFor="fc-listing" className="mt-5" hint="Optional. Linking a listing lets you record a waste-processing pathway and pre-fills category, storage, packaging, and time since preparation.">
+              <Field label="Listing to screen" htmlFor="fc-listing" className="mt-5" hint="Optional. Links a listing for redirects and pre-fills its details.">
                 <select id="fc-listing" className="select" value={listingId} onChange={(e) => selectListing(e.target.value)} disabled={listingLoading}>
                   <option value="">No listing — standalone screening</option>
                   {listingOptions.map((item) => (
@@ -367,7 +367,7 @@ export default function FoodCycle() {
                 <p className="mt-2 text-sm font-bold text-forest-950">{listing.title}</p>
                 <p className="mt-0.5 text-xs text-stone-500">Prepared {formatDateTime(listing.prepared_at, false)} · safe collection deadline {formatDateTime(listing.safe_deadline, false)}</p>
                 {!ACTIVE_STATUSES.includes(listing.status) && (
-                  <p className="mt-2 text-xs font-semibold text-clay-600">This listing is {titleCase(listing.status)} and can no longer be redirected. You can still run a standalone-style screen for learning.</p>
+                  <p className="mt-2 text-xs font-semibold text-clay-600">This listing is {titleCase(listing.status)} and can no longer be redirected.</p>
                 )}
               </div>
             )}
@@ -387,7 +387,7 @@ export default function FoodCycle() {
                   <option value="spoiled">Spoiled — clearly unfit</option>
                 </select>
               </Field>
-              <Field label="Storage history" htmlFor="fc-storage" required hint="Where has the food been since it was prepared?">
+              <Field label="Storage history" htmlFor="fc-storage" required>
                 <select id="fc-storage" className="select" value={form.storage_history} onChange={(e) => update('storage_history', e.target.value as FormState['storage_history'])}>
                   <option value="ambient">Ambient — cool, dry place</option>
                   <option value="refrigerated">Refrigerated (cold chain kept)</option>
@@ -396,7 +396,7 @@ export default function FoodCycle() {
                   <option value="unknown">Unknown / not recorded</option>
                 </select>
               </Field>
-              <Field label="Hours since preparation" htmlFor="fc-hours" required hint="Whole or decimal hours, e.g. 6 or 2.5.">
+              <Field label="Hours since preparation" htmlFor="fc-hours" required hint="e.g. 6 or 2.5">
                 <input id="fc-hours" type="number" min="0" max="720" step="0.5" className="input" value={form.hours_since_prep} onChange={(e) => update('hours_since_prep', e.target.value)} required />
               </Field>
               <Field label="Packaging integrity" htmlFor="fc-package" required className="sm:col-span-2">
@@ -427,7 +427,7 @@ export default function FoodCycle() {
               </div>
             </fieldset>
 
-            <Field label="Assessor notes (optional)" htmlFor="fc-notes" className="mt-4" hint="Anything a human inspector should know. Notes are recorded as requiring review.">
+            <Field label="Assessor notes (optional)" htmlFor="fc-notes" className="mt-4" hint="Shared with the human inspector.">
               <textarea id="fc-notes" className="textarea min-h-[72px]" value={form.notes} onChange={(e) => update('notes', e.target.value)} maxLength={800} placeholder="e.g. Boxes were left near the kitchen door during the lunch rush." />
             </Field>
 
@@ -448,7 +448,7 @@ export default function FoodCycle() {
             </div>
             <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-stone-500">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" />
-              Screening uses conservative category and storage time windows, cold-chain requirements, packaging, and reported warning signs. A passed screen is not permission to donate — a trained person still inspects the food, and local rules and donor policy always apply.
+              Screening is conservative guidance. A trained person must still inspect the food before donation.
             </p>
           </form>
 
@@ -459,14 +459,14 @@ export default function FoodCycle() {
                 <div>
                   <p className="eyebrow">Waste processing records</p>
                   <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Redirected food & its pathway</h2>
-                  <p className="mt-0.5 text-xs text-stone-500">Kept separate from rescued-food analytics. Recorded, received, and processed quantities are tracked here.</p>
+                  <p className="mt-0.5 text-xs text-stone-500">Tracked separately from rescued food.</p>
                 </div>
                 <button onClick={loadRecords} className="btn-secondary btn-sm shrink-0"><RefreshCw className="h-3.5 w-3.5" /> Refresh</button>
               </div>
               {recordsError && <ErrorState message={recordsError} onRetry={loadRecords} />}
               {!recordsError && records === null && <SkeletonRows rows={2} className="p-5" />}
               {!recordsError && records && records.length === 0 && (
-                <EmptyState icon={Recycle} title="No waste-processing records yet" description="When you screen a listing and redirect it to an approved pathway, the record appears here so the diverted quantity stays separate from rescued food." />
+                <EmptyState icon={Recycle} title="No waste-processing records yet" description="Redirected listings and their pathways appear here." />
               )}
               {!recordsError && records && records.length > 0 && (
                 <div className="divide-y divide-forest-900/[0.06]">
@@ -511,12 +511,12 @@ export default function FoodCycle() {
           {!result && (
             <section className="rounded-2xl bg-forest-950 p-5 text-cream shadow-card sm:p-6 xl:sticky xl:top-24">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-forest-100"><Recycle className="h-5 w-5" /></span>
-              <h2 className="mt-4 font-display text-2xl font-semibold leading-tight">Screening result will appear here</h2>
-              <p className="mt-2 text-sm leading-relaxed text-forest-100/70">Complete the inputs and run the screen. FoodCycle explains every rule it applied, what actions are required, and — when human donation is not appropriate — which processing pathway fits the material.</p>
+              <h2 className="mt-4 font-display text-2xl font-semibold leading-tight">Result appears here</h2>
+              <p className="mt-2 text-sm leading-relaxed text-forest-100/70">Run the screen to see the decision, reasons, and required actions.</p>
               <ul className="mt-5 space-y-3 text-xs leading-relaxed text-forest-100/75">
-                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> Never clears food for human consumption based on an expiry or best-before date.</li>
-                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> Animal-feed routing is never automatic — it needs a documented inspection and licensed processor.</li>
-                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> Any doubt about safety means the food does not go to human donation.</li>
+                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> An expiry date never clears food for human consumption.</li>
+                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> Animal feed requires documented inspection and a licensed processor.</li>
+                <li className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-forest-300" /> Any safety doubt means no human donation.</li>
               </ul>
             </section>
           )}
@@ -579,7 +579,7 @@ export default function FoodCycle() {
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-forest-700" />
                         <div>
                           <h2 className="text-xl font-semibold text-forest-950">Redirected to {PATHWAY_LABELS[redirectedRecord.pathway] ?? titleCase(redirectedRecord.pathway)}</h2>
-                          <p className="mt-1 text-sm leading-relaxed text-stone-600">{kg(redirectedRecord.quantity_kg)} is recorded as waste-processing material — not as rescued food. Open requests and active assignments for this listing were closed.</p>
+                          <p className="mt-1 text-sm leading-relaxed text-stone-600">{kg(redirectedRecord.quantity_kg)} recorded as waste-processing material, not rescued food. Open requests and assignments were closed.</p>
                         </div>
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2">
@@ -593,8 +593,8 @@ export default function FoodCycle() {
                       <h2 className="mt-1 text-xl font-semibold text-forest-950">Redirect this listing to waste processing</h2>
                       <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
                         {result.decision === 'eligible_for_donation_review'
-                          ? 'Screening passed, so redirecting is optional. You may still choose a documented processing pathway if the food can no longer be donated.'
-                          : 'Human donation should not proceed. Choose the pathway that will actually handle this material and record it against the listing.'}
+                          ? 'Screening passed, so redirecting is optional.'
+                          : 'Choose the pathway that will handle this material.'}
                       </p>
                       <Field label="Processing pathway" htmlFor="fc-pathway" required className="mt-4">
                         <select id="fc-pathway" className="select" value={pathway} onChange={(e) => setPathway(e.target.value)}>
@@ -605,7 +605,7 @@ export default function FoodCycle() {
                       {pathway && <p className="mt-1.5 text-xs leading-relaxed text-stone-500">{PATHWAYS.find((p) => p.value === pathway)?.hint}</p>}
                       {result.recommended_pathway && pathway !== result.recommended_pathway && (
                         <InlineAlert tone="info" className="mt-3 text-xs">
-                          FoodCycle suggested <strong>{result.pathway_label ?? PATHWAY_LABELS[result.recommended_pathway]}</strong>. You can choose another pathway if it is what will actually receive the material, but the recorded decision will be kept with the processing record.
+                          FoodCycle suggested <strong>{result.pathway_label ?? PATHWAY_LABELS[result.recommended_pathway]}</strong>. You may record another pathway.
                         </InlineAlert>
                       )}
                       <Field label="Handover note (optional)" htmlFor="fc-redirect-note" className="mt-4" hint="Who is receiving it, when, and anything the record should show.">
@@ -614,7 +614,7 @@ export default function FoodCycle() {
                       <InlineAlert tone="warning" className="mt-4">
                         <div className="flex items-start gap-2.5">
                           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                          <p className="text-xs leading-relaxed">Redirecting removes “{listing.title}” from ShareShelf and recipient feeds, expires any open requests, and cancels an active assignment if collection has not happened yet. <strong>This cannot be undone.</strong></p>
+                          <p className="text-xs leading-relaxed">This removes “{listing.title}” from ShareShelf, expires open requests, and cancels any uncollected assignment. <strong>This cannot be undone.</strong></p>
                         </div>
                       </InlineAlert>
                       {redirectError && <InlineAlert tone="danger" className="mt-3">{redirectError}</InlineAlert>}
@@ -624,7 +624,7 @@ export default function FoodCycle() {
                       </button>
                     </>
                   ) : (
-                    <InlineAlert tone="info">This listing is now <strong>{titleCase(listing.status)}</strong>, so it can no longer be redirected. The screening result above is still available for reference.</InlineAlert>
+                    <InlineAlert tone="info">This listing is now <strong>{titleCase(listing.status)}</strong> and can no longer be redirected.</InlineAlert>
                   )}
                 </section>
               )}
@@ -633,7 +633,7 @@ export default function FoodCycle() {
                 <section className="card p-5 sm:p-6">
                   <p className="eyebrow">Standalone screening</p>
                   <h2 className="mt-1 text-xl font-semibold text-forest-950">No listing is linked</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">You screened this food without attaching it to one of your listings. To divert an actual listing and create a processing record, choose the listing in the form and run the screen again.</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">This screen is not linked to a listing. Select a listing above to record a redirect.</p>
                   <Link to="/listings" className="btn-secondary btn-sm mt-4">Choose one of my listings <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </section>
               )}
@@ -644,8 +644,8 @@ export default function FoodCycle() {
                   <h2 className="mt-1 text-xl font-semibold text-forest-950">Share this with the donor</h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
                     {result.decision === 'eligible_for_donation_review'
-                      ? 'You can request the listing if you can inspect and collect it within its safe deadline. Screening is not a safety guarantee, and only receipt confirmation counts it as rescued.'
-                      : 'Do not request or collect this food for human donation. The donor or an administrator records the waste-processing pathway on the listing.'}
+                      ? 'You can request this listing if you can inspect and collect it before the deadline.'
+                      : 'Do not request this food for human donation. The donor or an admin records the waste pathway.'}
                   </p>
                   <Link to={listing ? `/listings/${listing.id}` : '/discover'} className="btn-secondary btn-sm mt-4">Back to {listing ? 'listing' : 'discover'} <ArrowRight className="h-3.5 w-3.5" /></Link>
                 </section>

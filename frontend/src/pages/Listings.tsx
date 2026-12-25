@@ -73,7 +73,7 @@ export default function Listings() {
       <PageHeader
         eyebrow="Donor workspace"
         title="My surplus listings"
-        description="Every listing you publish, from the moment it is available until a recipient confirms receipt — or FoodCycle routes it elsewhere."
+        description="Everything you’ve published and its current status."
         actions={
           blocked ? (
             <button className="btn-primary" disabled title="Verification required"><PackagePlus className="h-4 w-4" /> List surplus food</button>
@@ -87,7 +87,7 @@ export default function Listings() {
         <InlineAlert tone="warning" className="mb-6">
           <div className="flex items-start gap-3">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
-            <p><strong>{org?.name}</strong> is {org?.verification_status} verification. You can browse your listings, but publishing unlocks once an administrator verifies your organization.</p>
+            <p><strong>{org?.name}</strong> is pending verification. Publishing unlocks after admin approval.</p>
           </div>
         </InlineAlert>
       )}
@@ -116,12 +116,12 @@ export default function Listings() {
             title={counts.all === 0 ? 'You haven’t listed any surplus yet' : 'No listings match these filters'}
             description={
               counts.all === 0
-                ? 'Publish today’s surplus with a safe collection deadline. FoodBridge will rank nearby recipient NGOs automatically.'
-                : 'Try a different status tab, category, or search term.'
+                ? 'Publish surplus with a safe collection deadline to start matching.'
+                : 'Try another filter.'
             }
             action={
               counts.all === 0 && !blocked ? (
-                <Link to="/listings/new" className="btn-primary"><Plus className="h-4 w-4" /> Create your first listing</Link>
+                <Link to="/listings/new" className="btn-primary"><Plus className="h-4 w-4" /> List surplus food</Link>
               ) : (
                 <button onClick={() => { setTab('all'); setCategory('all'); setSearch('') }} className="btn-secondary">Clear filters</button>
               )
@@ -151,7 +151,7 @@ export default function Listings() {
               />
             ))}
           </div>
-          <p className="mt-6 text-xs text-stone-500">Completed listings were confirmed received by their recipient{counts.completed ? `; latest closed ${formatDateTime(listings?.find((l) => l.status === 'completed')?.completed_at)}` : ''}.</p>
+          <p className="mt-6 text-xs text-stone-500">Completed listings were confirmed received by their recipient.</p>
         </>
       )}
     </div>

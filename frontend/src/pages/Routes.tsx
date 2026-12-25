@@ -135,8 +135,8 @@ export default function Routes() {
         title="RouteRescue"
         description={
           isVolunteer
-            ? 'Your grouped collection runs, sequenced against safe deadlines. Accept each assignment, inspect at pickup, then confirm delivery.'
-            : 'Single-vehicle collection routes for your approved donations. Volunteers confirm every handover, and recipients confirm receipt.'
+            ? 'Your collection runs. Accept, collect, then confirm delivery.'
+            : 'Single-vehicle collection routes for approved donations.'
         }
         actions={
           isVolunteer && activeRoute ? (
@@ -150,7 +150,7 @@ export default function Routes() {
       <div className="mb-6 flex items-start gap-3 rounded-2xl border border-forest-900/10 bg-forest-50 px-4 py-3.5 text-xs leading-relaxed text-forest-900">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
         <p>
-          <strong>How RouteRescue works:</strong> one volunteer vehicle per route, with nearby approved pickups grouped into a single run. Up to 6 pickups are sequenced by exact search, otherwise nearest-neighbour with deadline penalties. When the public OSRM service is unreachable, distances and durations use a clearly labelled fallback estimate (great-circle distance × 1.35 road factor at 18 km/h plus service time per stop). <strong>No live traffic or multi-vehicle optimisation is claimed.</strong>
+          <strong>Single-vehicle routes.</strong> Up to 6 pickups are sequenced by deadline. If OSRM is unreachable, a labelled fallback estimate is used. No live traffic or multi-vehicle optimisation.
         </p>
       </div>
 
@@ -164,8 +164,8 @@ export default function Routes() {
             title={isVolunteer ? 'No collection runs yet' : 'No routes for your listings yet'}
             description={
               isVolunteer
-                ? 'When a donor approves a request, RouteRescue can assign you a pickup and build your route. You will receive a notification when that happens.'
-                : 'Once you approve a request and a volunteer is assigned, RouteRescue creates a route for the collection. If no volunteer was available automatically, open the reserved listing to dispatch one.'
+                ? 'Assigned pickups and routes will appear here.'
+                : 'Approve a request and assign a volunteer to create a route.'
             }
             action={
               isVolunteer
@@ -205,7 +205,7 @@ export default function Routes() {
                 className="rounded-none border-0 border-b border-forest-900/[0.07]"
               />
               <div className="px-5 py-4 sm:px-6">
-                <p className="text-xs leading-relaxed text-stone-500">{selected.notes || 'Distances and durations are estimates for a single volunteer vehicle. Live traffic is not used.'}</p>
+                <p className="text-xs leading-relaxed text-stone-500">{selected.notes || 'Estimated for one volunteer vehicle. Live traffic is not used.'}</p>
               </div>
             </section>
 
@@ -246,7 +246,7 @@ export default function Routes() {
               <div className="border-b border-forest-900/[0.07] px-5 py-4 sm:px-6">
                 <p className="eyebrow">Assignments on this run</p>
                 <h2 className="mt-0.5 text-xl font-semibold text-forest-950">Collection handovers</h2>
-                <p className="mt-0.5 text-xs text-stone-500">Each pickup is accepted, collected, and delivered separately. The recipient confirms receipt afterwards.</p>
+                <p className="mt-0.5 text-xs text-stone-500">Accept, collect, and deliver each pickup separately.</p>
               </div>
               {selected.assignments.length === 0 ? (
                 <EmptyState icon={Truck} title="No assignments on this route" />
@@ -294,14 +294,12 @@ export default function Routes() {
                               )}
                               {assignment.status === 'delivered' && (
                                 <div className="rounded-xl border border-clay-500/25 bg-clay-50 px-3.5 py-3 text-xs leading-relaxed text-clay-600">
-                                  <strong className="block text-forest-950">Delivered — awaiting recipient confirmation</strong>
-                                  The rescue is complete once the recipient confirms receipt.
+                                  <strong className="block text-forest-950">Awaiting recipient confirmation</strong>
                                 </div>
                               )}
                             </div>
                           )}
                         </div>
-                        {isVolunteer && assignment.status === 'assigned' && <p className="mt-3 text-xs leading-relaxed text-stone-500">Accept the assignment first, then inspect the food at the donor before confirming pickup.</p>}
                         {!isVolunteer && activeAssignment && (
                           <p className="mt-3 rounded-lg bg-forest-50 px-3.5 py-2.5 text-xs leading-relaxed text-stone-600">
                             {assignment.status === 'assigned' && `${assignment.volunteer_name ?? 'The volunteer'} has been assigned and needs to accept the pickup.`}
@@ -350,7 +348,7 @@ export default function Routes() {
             {isVolunteer && selected.id !== activeRoute?.id && activeRoute && (
               <section className="rounded-2xl border border-forest-600/20 bg-forest-50 p-5">
                 <p className="text-sm font-bold text-forest-950">You have an active run</p>
-                <p className="mt-1 text-xs leading-relaxed text-stone-600">Route #{activeRoute.id} still has handovers waiting. Switch to it to accept, pick up, or deliver.</p>
+                <p className="mt-1 text-xs leading-relaxed text-stone-600">Route #{activeRoute.id} still has open handovers.</p>
                 <button onClick={() => setSelectedId(activeRoute.id)} className="btn-primary btn-sm mt-3">Open active run <ArrowRight className="h-3.5 w-3.5" /></button>
               </section>
             )}
@@ -358,9 +356,9 @@ export default function Routes() {
             <section className="card p-5">
               <p className="eyebrow">RouteRescue limits</p>
               <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-stone-600">
-                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" /> One vehicle per route. Multiple volunteers are never combined into a fleet optimisation.</li>
-                <li className="flex gap-2"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" /> Travel times are estimates. Traffic, road closures, and weather are not live inputs.</li>
-                <li className="flex gap-2"><Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" /> Safe deadlines come from donor listings. If a deadline passes, expiry closes the listing automatically.</li>
+                <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" /> One vehicle per route — no fleet optimisation.</li>
+                <li className="flex gap-2"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" /> Travel times are estimates, not live traffic.</li>
+                <li className="flex gap-2"><Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-600" /> Expired deadlines close listings automatically.</li>
               </ul>
             </section>
           </div>
@@ -388,13 +386,13 @@ export default function Routes() {
             {handover.kind === 'pickup' ? (
               <>
                 <InlineAlert tone="info">
-                  Collect from <strong>{handover.assignment.listing.organization?.name}</strong>, {handover.assignment.listing.pickup_address}. Pickup instructions: {handover.assignment.listing.pickup_address ? '' : ''}Ask for the surplus food contact. Safe deadline {formatDateTime(handover.assignment.listing.safe_deadline)}.
+                  Collect from <strong>{handover.assignment.listing.organization?.name}</strong>, {handover.assignment.listing.pickup_address}. Safe deadline {formatDateTime(handover.assignment.listing.safe_deadline)}.
                 </InlineAlert>
-                <div className="rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600"><strong className="text-forest-950">If the food does not match the listing or looks unsafe, do not collect it.</strong> Report the listing or contact the donor instead of confirming pickup.</div>
+                <div className="rounded-xl bg-forest-50 px-4 py-3 text-xs leading-relaxed text-stone-600"><strong className="text-forest-950">If the food does not match the listing or looks unsafe, do not collect it.</strong> Report it instead.</div>
               </>
             ) : (
               <InlineAlert tone="warning">
-                Hand the food to the receiving organization and confirm only after they have received it. Delivery does not complete the rescue — the recipient still needs to inspect the food and confirm receipt.
+                Confirm only after the recipient has received the food. They must still inspect it and confirm receipt.
               </InlineAlert>
             )}
             <Field label={handover.kind === 'pickup' ? 'Pickup condition note (optional)' : 'Delivery note (optional)'} htmlFor="handover-note" hint={handover.kind === 'pickup' ? 'Packaging, temperature, quantity checked, or any concern.' : 'Who received it, where it was handed over, and its condition.'}>

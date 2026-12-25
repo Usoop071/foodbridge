@@ -64,13 +64,13 @@ export default function Discover() {
       <PageHeader
         eyebrow="Recipient workspace"
         title="Discover surplus food"
-        description="Fresh listings from verified donors, scored for your organization’s accepted categories, distance, free storage capacity, deadline reachability, and cold storage."
+        description="Available food from verified donors, ranked by fit, distance, capacity, deadline, and storage."
         actions={<Link to="/map" className="btn-secondary"><MapIcon className="h-4 w-4" /> Open ShareShelf map</Link>}
       />
 
       {blocked && (
         <InlineAlert tone="warning" className="mb-6">
-          <div className="flex items-start gap-3"><SlidersHorizontal className="mt-0.5 h-5 w-5 shrink-0" /><p><strong>{org?.name}</strong> is {org?.verification_status} verification. You can browse and see match scores, but you can only submit requests once an administrator verifies your organization.</p></div>
+          <div className="flex items-start gap-3"><SlidersHorizontal className="mt-0.5 h-5 w-5 shrink-0" /><p><strong>{org?.name}</strong> is pending verification. You can browse, but requesting unlocks after admin approval.</p></div>
         </InlineAlert>
       )}
 
@@ -78,7 +78,7 @@ export default function Discover() {
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-forest-900/10 bg-forest-50 px-4 py-3.5 text-sm leading-relaxed text-forest-900">
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-forest-700" />
           <p>
-            <strong>{eligibleCount} {eligibleCount === 1 ? 'listing looks like a strong fit' : 'listings look like a strong fit'}</strong> for {org?.name} right now. Every card explains its score. Listed food is not counted as rescued — only receipts your organization confirms.
+            <strong>{eligibleCount} strong {eligibleCount === 1 ? 'fit' : 'fits'}</strong> for {org?.name}. Only confirmed receipts count as rescued.
           </p>
         </div>
       )}
@@ -108,11 +108,11 @@ export default function Discover() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-600">
               <input type="checkbox" checked={hideBlocked} onChange={(e) => setHideBlocked(e.target.checked)} className="h-4 w-4 accent-forest-800" />
-              Hide listings with category, cold-storage, or deadline blockers
+              Hide blockers (category, storage, deadline)
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-600">
               <input type="checkbox" checked={realOnly} onChange={(e) => setRealOnly(e.target.checked)} className="h-4 w-4 accent-forest-800" />
-              Real offers only (hide demo records)
+              Real offers only (hide demo)
             </label>
           </div>
           <p className="text-xs text-stone-500">
@@ -133,10 +133,10 @@ export default function Discover() {
             title={listings.length === 0 ? 'No surplus is available right now' : realOnly && realCount === 0 ? 'No real offers are listed right now' : 'No listings match these filters'}
             description={
               listings.length === 0
-                ? 'Verified donors publish surplus throughout the day. Check back soon or view the ShareShelf map for donor locations.'
+                ? 'New surplus will appear here when verified donors publish it.'
                 : realOnly && realCount === 0
-                  ? 'Every current listing is a clearly labelled demo record. Real offers appear here automatically when a verified donor publishes surplus from their account.'
-                  : 'Widen the distance limit, clear the search, or turn off the filters.'
+                  ? 'All current listings are labelled demo records. Real offers appear when a verified donor publishes one.'
+                  : 'Widen the distance or clear your filters.'
             }
             action={
               realOnly && realCount === 0 && listings.length > 0 ? (
@@ -160,7 +160,7 @@ export default function Discover() {
               showMatch
               footer={
                 <>
-                  <span className="text-[11px] text-stone-500">{listing.match_score != null && listing.match_score >= 60 ? 'Strong fit for your NGO' : 'Review details before requesting'}</span>
+                  <span className="text-[11px] text-stone-500">{listing.match_score != null && listing.match_score >= 60 ? 'Strong fit' : 'Review before requesting'}</span>
                   <Link to={`/listings/${listing.id}`} className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-forest-800 hover:text-forest-950">
                     Review & request <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

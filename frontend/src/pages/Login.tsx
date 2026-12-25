@@ -78,7 +78,7 @@ export default function Login() {
             Surplus has a next step. <span className="font-light italic text-forest-200">Let’s find it.</span>
           </h1>
           <p className="mt-6 text-base leading-relaxed text-forest-100/70">
-            One workspace for donors, recipient NGOs, volunteers, and administrators — connected by a single, auditable rescue workflow.
+            One shared rescue workflow for donors, NGOs, volunteers, and admins.
           </p>
           <div className="mt-10 grid grid-cols-2 gap-3">
             {[
@@ -95,7 +95,7 @@ export default function Login() {
           </div>
         </div>
         <p className="relative text-xs leading-relaxed text-forest-200/45">
-          Demo workspaces contain fictional Kathmandu organizations. Seeded records are labelled as demo throughout the platform.
+          Demo workspaces use fictional Kathmandu organizations.
         </p>
       </div>
 
@@ -166,7 +166,7 @@ export default function Login() {
 
             <div className="my-7 flex items-center gap-3">
               <span className="h-px flex-1 bg-forest-900/10" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-400">Or explore with a demo role</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-stone-400">Or use a demo role</span>
               <span className="h-px flex-1 bg-forest-900/10" />
             </div>
 
@@ -196,7 +196,7 @@ export default function Login() {
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-forest-50 px-3.5 py-3 text-xs leading-relaxed text-forest-800">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                All demo accounts use the password <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">{DEMO_PASSWORD}</code>. Demo data is fictional and clearly labelled.
+                Demo password: <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold">{DEMO_PASSWORD}</code>. Demo data is fictional.
               </span>
             </p>
           </motion.div>

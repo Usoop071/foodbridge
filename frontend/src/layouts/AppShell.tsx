@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   BarChart3,
-  Bell,
   Building2,
   ClipboardList,
   Compass,
@@ -191,8 +190,8 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             <p className="truncate text-[11px] text-forest-200/65">{user.organization?.name || ROLE_LABELS[user.role]}</p>
           </div>
           <button
-            onClick={() => {
-              logout()
+            onClick={async () => {
+              await logout()
               navigate('/')
             }}
             className="rounded-lg p-2 text-forest-200/70 transition hover:bg-white/10 hover:text-cream"
@@ -203,7 +202,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           </button>
         </div>
         <p className="mt-3 px-1 text-[10px] leading-relaxed text-forest-200/40">
-          Demo workspace · Kathmandu Valley · Data flagged as demo where seeded.
+          Demo workspace · Seed data labelled
         </p>
       </div>
     </div>
@@ -277,7 +276,7 @@ export function AppShell() {
             </div>
             <div className="hidden items-center gap-2 text-xs font-semibold text-stone-500 lg:flex">
               <span className="inline-flex h-2 w-2 rounded-full bg-forest-500" />
-              Kathmandu Valley operations
+              Kathmandu Valley
               <span className="text-stone-300">/</span>
               <span className="text-forest-800">{ROLE_LABELS[user.role]} workspace</span>
             </div>
@@ -314,7 +313,6 @@ export function AppShell() {
                     <Link to="/settings" onClick={() => setUserMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-forest-900 hover:bg-forest-50">
                       <Settings className="h-4 w-4" /> Profile & settings
                     </Link>
-                    <NotificationHint />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -338,11 +336,3 @@ export function AppShell() {
   )
 }
 
-function NotificationHint() {
-  // Keeps the account menu useful without duplicating the bell; notifications are always one click away in the header.
-  return (
-    <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-stone-500">
-      <Bell className="h-3.5 w-3.5" /> Notifications are in the bell menu above.
-    </div>
-  )
-}

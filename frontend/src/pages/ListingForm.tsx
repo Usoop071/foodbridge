@@ -221,13 +221,13 @@ export default function ListingForm() {
       <PageHeader
         eyebrow="Donor workspace"
         title={editing ? 'Edit listing' : 'List surplus food'}
-        description={editing ? 'Update the details recipients see. Matching is refreshed automatically after saving.' : 'Share what is left over, how it has been stored, and when it must be collected. Matching and WasteWise run automatically.'}
+        description={editing ? 'Update listing details. Matching refreshes on save.' : 'Describe the surplus, storage, and safe collection deadline.'}
         actions={<Link to={editing ? `/listings/${id}` : '/listings'} className="btn-secondary"><ArrowLeft className="h-4 w-4" /> Cancel</Link>}
       />
 
       {blocked && (
         <InlineAlert tone="warning" className="mb-6">
-          <div className="flex items-start gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><p>Your organization is not verified yet, so publishing will be rejected. You can still complete this form to see what details are required, or ask an administrator to review your account.</p></div>
+          <div className="flex items-start gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><p>Your organization is not verified. Publishing will be rejected until an admin approves it.</p></div>
         </InlineAlert>
       )}
       {notAvailable && (
@@ -241,12 +241,12 @@ export default function ListingForm() {
         <div className="space-y-6 xl:col-span-8">
           <section className="card p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-forest-950">What are you sharing?</h2>
-            <p className="mt-1 text-sm text-stone-500">Describe the food honestly so recipients and volunteers know what to expect.</p>
+            <p className="mt-1 text-sm text-stone-500">Describe the food for recipients and volunteers.</p>
             <div className="mt-5 space-y-4">
-              <Field label="Listing title" htmlFor="title" required hint="For example: “Surplus bread & pastry boxes — baked this morning”.">
+              <Field label="Listing title" htmlFor="title" required hint="e.g. Surplus bread & pastry boxes">
                 <input id="title" className="input" value={form.title} onChange={(e) => update('title', e.target.value)} maxLength={160} placeholder="What is the surplus?" required disabled={Boolean(notAvailable)} />
               </Field>
-              <Field label="Description" htmlFor="description" hint="Include what happened, how it is packed, and anything a recipient should know.">
+              <Field label="Description" htmlFor="description" hint="What it is, how it’s packed, anything recipients should know.">
                 <textarea id="description" className="textarea" value={form.description} onChange={(e) => update('description', e.target.value)} maxLength={1500} placeholder="A short, practical description of the food and its packaging." disabled={Boolean(notAvailable)} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -259,10 +259,10 @@ export default function ListingForm() {
                 <Field label="Quantity (kg)" htmlFor="quantity" required>
                   <input id="quantity" type="number" min="0.1" step="0.1" className="input" value={form.quantity_kg} onChange={(e) => update('quantity_kg', e.target.value)} placeholder="e.g. 30" required disabled={Boolean(notAvailable)} />
                 </Field>
-                <Field label="Estimated servings" htmlFor="servings" hint="Optional. Leave blank if unknown; about 2 servings per kg is a common estimate.">
+                <Field label="Estimated servings" htmlFor="servings" hint="Optional. About 2 servings per kg.">
                   <input id="servings" type="number" min="1" step="1" className="input" value={form.servings} onChange={(e) => update('servings', e.target.value)} placeholder="e.g. 60" disabled={Boolean(notAvailable)} />
                 </Field>
-                <Field label="Allergens" htmlFor="allergens" hint="e.g. gluten, dairy, nuts, eggs, sesame. Write “None known” if none.">
+                <Field label="Allergens" htmlFor="allergens" hint="e.g. gluten, dairy, nuts. Write “None known” if none.">
                   <input id="allergens" className="input" value={form.allergens} onChange={(e) => update('allergens', e.target.value)} maxLength={255} placeholder="e.g. Gluten, dairy, eggs" disabled={Boolean(notAvailable)} />
                 </Field>
               </div>
@@ -271,7 +271,7 @@ export default function ListingForm() {
 
           <section className="card p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-forest-950">Storage, handling & time window</h2>
-            <p className="mt-1 text-sm text-stone-500">FoodBridge uses these fields for matching, storage checks, and FoodCycle screening. They never replace human inspection.</p>
+            <p className="mt-1 text-sm text-stone-500">Used for matching, storage checks, and FoodCycle screening.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Storage type" htmlFor="storage" required>
                 <select id="storage" className="select" value={form.storage_type} onChange={(e) => update('storage_type', e.target.value as StorageType)} disabled={Boolean(notAvailable)}>
@@ -291,10 +291,10 @@ export default function ListingForm() {
                 <input id="prepared" type="datetime-local" className="input" value={form.prepared_at} onChange={(e) => update('prepared_at', e.target.value)} required disabled={editing || Boolean(notAvailable)} />
                 {editing && <p className="mt-1.5 text-xs text-stone-500">Preparation time is fixed after publishing.</p>}
               </Field>
-              <Field label="Safe collection deadline (NPT)" htmlFor="deadline" required hint="When the food should no longer be offered for donation.">
+              <Field label="Safe collection deadline (NPT)" htmlFor="deadline" required hint="When the food should no longer be offered.">
                 <input id="deadline" type="datetime-local" className="input" value={form.safe_deadline} onChange={(e) => update('safe_deadline', e.target.value)} required disabled={Boolean(notAvailable)} />
               </Field>
-              <Field label="Handling notes" htmlFor="handling" className="sm:col-span-2" hint="Temperature, stacking, separation of allergens, or anything volunteers must know.">
+              <Field label="Handling notes" htmlFor="handling" className="sm:col-span-2" hint="Temperature, stacking, allergens, or anything volunteers must know.">
                 <textarea id="handling" className="textarea min-h-[76px]" value={form.handling_notes} onChange={(e) => update('handling_notes', e.target.value)} maxLength={1000} placeholder="e.g. Keep refrigerated until handover. Boxes are stacked by type." disabled={Boolean(notAvailable)} />
               </Field>
             </div>
@@ -306,9 +306,9 @@ export default function ListingForm() {
                   <p className="font-bold">{timeSensitive ? 'This will be flagged as time-sensitive' : 'Collection window'}</p>
                   <p className="mt-0.5 text-xs leading-relaxed opacity-90">
                     {timeSensitive
-                      ? `${CATEGORY_LABELS[form.category]} with a ${windowHours < 1 ? 'very short' : `${Math.round(windowHours * 10) / 10} hour`} collection window. WasteWise prioritises urgent deadlines when matching and routing.`
-                      : `You are giving recipients about ${Math.round(windowHours)} hours to request and arrange collection.`}
-                    {['refrigerated', 'frozen'].includes(form.storage_type) && ' Cold storage will be required for recipients and noted for volunteers.'}
+                      ? `${CATEGORY_LABELS[form.category]} with a ${windowHours < 1 ? 'very short' : `${Math.round(windowHours * 10) / 10} hour`} collection window.`
+                      : `Recipients have about ${Math.round(windowHours)} hours to request and collect.`}
+                    {['refrigerated', 'frozen'].includes(form.storage_type) && ' Cold storage is required.'}
                   </p>
                 </div>
               </div>
@@ -324,7 +324,7 @@ export default function ListingForm() {
               <div className="mt-4 rounded-xl bg-forest-50 px-4 py-3 text-sm text-forest-900">
                 <p className="font-semibold">{form.pickup_address}</p>
                 <p className="mt-0.5 text-xs text-stone-500">{form.pickup_area}, {form.pickup_area === 'Patan' ? 'Lalitpur' : 'Kathmandu'}</p>
-                <p className="mt-2 text-xs text-stone-500">Pickup location cannot be changed after publishing. You can still update pickup instructions below.</p>
+                <p className="mt-2 text-xs text-stone-500">Pickup location cannot be changed after publishing.</p>
               </div>
             ) : (
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -333,14 +333,13 @@ export default function ListingForm() {
                     {form.area === '' && <option value={form.pickup_area}>{form.pickup_area}</option>}
                     {AREAS.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
                   </select>
-                  <p className="mt-1.5 text-xs text-stone-500">Used to place the listing accurately on ShareShelf.</p>
                 </Field>
                 <Field label="Full pickup address" htmlFor="address" required>
                   <input id="address" className="input" value={form.pickup_address} onChange={(e) => update('pickup_address', e.target.value)} maxLength={255} required />
                 </Field>
               </div>
             )}
-            <Field label="Pickup instructions" htmlFor="instructions" className="mt-4" hint="Where should the volunteer go? Who should they ask for?">
+            <Field label="Pickup instructions" htmlFor="instructions" className="mt-4" hint="Where to go and who to ask for.">
               <textarea id="instructions" className="textarea min-h-[76px]" value={form.pickup_instructions} onChange={(e) => update('pickup_instructions', e.target.value)} maxLength={1000} placeholder="e.g. Ask for the surplus counter at the side entrance." disabled={Boolean(notAvailable)} />
             </Field>
           </section>
@@ -353,10 +352,10 @@ export default function ListingForm() {
               <h2 className="mt-1 font-display text-xl font-semibold">What happens next</h2>
               <ol className="mt-4 space-y-3 text-xs leading-relaxed text-forest-100/75">
                 {[
-                  'Matching scores every verified recipient NGO on category, distance, capacity, deadline and cold storage.',
-                  'Recipients can request the quantity they can safely accept. You approve one request.',
-                  'RouteRescue assigns a volunteer and plans the collection route against your deadline.',
-                  'Food is only counted as rescued after the recipient confirms receipt.',
+                  'Matching scores nearby verified NGOs.',
+                  'NGOs request; you approve one.',
+                  'RouteRescue assigns a volunteer and route.',
+                  'Only a confirmed receipt counts it as rescued.',
                 ].map((text, index) => (
                   <li key={text} className="flex gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-cream">{index + 1}</span>
@@ -367,7 +366,7 @@ export default function ListingForm() {
               <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.05] p-3.5 text-[11px] leading-relaxed text-forest-100/70">
                 {['refrigerated', 'frozen'].includes(form.storage_type) && <p className="mb-2 flex items-center gap-1.5 font-semibold text-forest-100"><Snowflake className="h-3.5 w-3.5" /> Recipients must have cold storage to request this listing.</p>}
                 {Number(form.quantity_kg) > 0 ? (
-                  <p>You are listing <strong className="text-cream">{kg(Number(form.quantity_kg))}</strong>{form.servings ? ` (≈ ${Number(form.servings).toLocaleString('en-IN')} servings)` : ''}. Nothing is counted as rescued until receipt is confirmed.</p>
+                  <p>Listing <strong className="text-cream">{kg(Number(form.quantity_kg))}</strong>{form.servings ? ` (≈ ${Number(form.servings).toLocaleString('en-IN')} servings)` : ''}. Counted as rescued only after confirmed receipt.</p>
                 ) : (
                   <p>Enter a quantity to see a summary here.</p>
                 )}
@@ -377,7 +376,7 @@ export default function ListingForm() {
             <section className="card p-5">
               <div className="flex items-start gap-2.5 text-xs leading-relaxed text-stone-600">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-forest-600" />
-                <p>By publishing you confirm the food was stored as described and is being offered in good faith. Recipients and volunteers still inspect it before acceptance — FoodBridge does not certify food safety.</p>
+                <p>By publishing you confirm these details are accurate. Recipients still inspect the food; FoodBridge does not certify safety.</p>
               </div>
               <button type="submit" disabled={submitting || Boolean(notAvailable)} className="btn-primary btn-lg mt-4 w-full">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? <Save className="h-4 w-4" /> : <PackagePlus className="h-4 w-4" />}

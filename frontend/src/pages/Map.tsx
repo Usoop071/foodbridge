@@ -58,7 +58,7 @@ export default function MapPage() {
       <PageHeader
         eyebrow="ShareShelf"
         title="Community surplus map"
-        description="Available food and verified organizations across the Kathmandu Valley on OpenStreetMap. Select a listing to see its details, or open it to request a collection."
+        description="Available food and verified organizations across Kathmandu Valley. Select a listing to see details."
         actions={<button onClick={() => load(true)} className="btn-secondary"><RefreshCw className="h-4 w-4" /> Refresh map</button>}
       />
 
@@ -66,7 +66,7 @@ export default function MapPage() {
         <div className="flex items-start gap-2.5">
           <Compass className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
           <p className="text-xs leading-relaxed">
-            Only verified organizations and currently available, unexpired donations are shown. Seeded records are labelled “Demo” and do not represent real partnerships. Map tiles © OpenStreetMap contributors.
+            Verified organizations and available listings only. “Demo” records are fictional. Map © OpenStreetMap contributors.
           </p>
         </div>
       </InlineAlert>
@@ -118,11 +118,11 @@ export default function MapPage() {
                 </label>
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-600">
                   <input type="checkbox" checked={realOnly} onChange={(e) => setRealOnly(e.target.checked)} className="h-4 w-4 accent-forest-800" />
-                  Real offers only (hide demo)
+                  Real offers only
                 </label>
               </div>
               <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
-                {counts.real} real {counts.real === 1 ? 'offer' : 'offers'} · {counts.demo} demo {counts.demo === 1 ? 'record' : 'records'} on the map. {data.note} Map generated {relativeTime(data.generated_at)}.
+                {counts.real} real {counts.real === 1 ? 'offer' : 'offers'} · {counts.demo} demo {counts.demo === 1 ? 'record' : 'records'} · updated {relativeTime(data.generated_at)}.
               </p>
             </div>
           </div>
@@ -143,10 +143,10 @@ export default function MapPage() {
                   title={counts.listings === 0 ? 'No surplus is listed right now' : realOnly && counts.real === 0 ? 'No real offers are listed right now' : 'No listings in this category'}
                   description={
                     counts.listings === 0
-                      ? 'Verified donors publish surplus throughout the day. Check back soon or switch on donor locations to see who is nearby.'
+                      ? 'New surplus will appear here when verified donors publish it.'
                       : realOnly && counts.real === 0
-                        ? 'All current listings are clearly labelled demo records. Real offers show up here as soon as a verified donor publishes them.'
-                        : 'Choose “All food categories” or turn off “Real offers only” to see every available listing on the map.'
+                        ? 'All current listings are labelled demo records. Real offers appear when a verified donor publishes one.'
+                        : 'Try all categories or turn off “Real offers only”.'
                   }
                   action={
                     realOnly && counts.real === 0 && counts.listings > 0
