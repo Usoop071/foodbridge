@@ -10,16 +10,15 @@ export class ApiError extends Error {
   }
 }
 
-const TOKEN_KEY = 'foodbridge_token'
 const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
-}
+type TokenProvider = () => Promise<string | null> | string | null
 
-export function setToken(token: string | null) {
-  if (token) localStorage.setItem(TOKEN_KEY, token)
-  else localStorage.removeItem(TOKEN_KEY)
+let tokenProvider: TokenProvider | null = null
+
+/** Registered by AuthProvider with Clerk's session token getter. */
+export function setTokenProvider(provider: TokenProvider | null) {
+  tokenProvider = provider
 }
 
 interface ApiOptions extends Omit<RequestInit, 'body'> {
@@ -45,8 +44,15 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   const { body, auth = true, headers: customHeaders, ...rest } = options
   const headers: Record<string, string> = { Accept: 'application/json', ...(customHeaders as Record<string, string> | undefined) }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  const token = getToken()
-  if (auth && token) headers.Authorization = `Bearer ${token}`
+
+  if (auth && tokenProvider) {
+    try {
+      const token = await tokenProvider()
+      if (token) headers.Authorization = `Bearer ${token}`
+    } catch {
+      // If Clerk cannot mint a token, call without one and let the API return 401.
+    }
+  }
 
   let response: Response
   try {
@@ -74,7 +80,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       messageFromDetail(payload?.detail) ||
       (typeof payload?.message === 'string' ? payload.message : '') ||
       (response.status >= 500 ? 'The server could not complete that request. Please try again.' : 'Something went wrong.')
-    if (response.status === 401 && auth && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+    if (response.status === 401 && auth) {
       window.dispatchEvent(new CustomEvent('foodbridge:unauthorized'))
     }
     throw new ApiError(message, response.status, payload?.detail)

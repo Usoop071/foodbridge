@@ -9,8 +9,7 @@ from datetime import datetime, time, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.core.security import hash_password, utcnow
+from app.core.security import UNUSED_PASSWORD_HASH, utcnow
 from app.models import (
     AssignmentStatus,
     AuditLog,
@@ -43,9 +42,6 @@ from app.models import (
 from app.services.geo import AVERAGE_SPEED_KMH, ROAD_FACTOR, SERVICE_MINUTES_PER_STOP, haversine_km
 from app.services.matching import compute_matches
 
-DEMO_PASSWORD = "Demo@1234"
-
-
 def _km(a, b) -> float:
     return haversine_km(a[0], a[1], b[0], b[1]) * ROAD_FACTOR
 
@@ -68,7 +64,6 @@ def seed_demo_data(db: Session, force: bool = False) -> bool:
         return False
 
     now = utcnow()
-    pwd = hash_password(DEMO_PASSWORD)
 
     def ago(days: float = 0, hours: float = 0, minutes: float = 0) -> datetime:
         return now - timedelta(days=days, hours=hours, minutes=minutes)
@@ -143,7 +138,7 @@ def seed_demo_data(db: Session, force: bool = False) -> bool:
     for spec in user_specs:
         user = User(
             email=spec["email"],
-            password_hash=pwd,
+            password_hash=UNUSED_PASSWORD_HASH,
             full_name=spec["full_name"],
             phone=spec["phone"],
             role=spec["role"],

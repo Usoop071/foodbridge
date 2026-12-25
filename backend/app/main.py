@@ -1,8 +1,10 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from app.api.router import api_router
@@ -12,6 +14,25 @@ from app.db.session import Base, SessionLocal, engine
 from app.seed import seed_demo_data
 
 settings = get_settings()
+logger = logging.getLogger("app.main")
+
+
+def _ensure_schema_compatibility() -> None:
+    """Apply tiny additive migrations for existing local SQLite/Postgres databases.
+
+    `create_all` creates new tables but does not add columns to existing ones.
+    """
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("users")}
+    if "clerk_user_id" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE users ADD COLUMN clerk_user_id VARCHAR(255)"))
+            connection.execute(
+                text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_clerk_user_id ON users (clerk_user_id)")
+            )
+        logger.info("Added clerk_user_id column to existing users table.")
 
 
 @asynccontextmanager
@@ -20,6 +41,9 @@ async def lifespan(app: FastAPI):
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _ensure_schema_compatibility()
+    if not settings.clerk_configured:
+        logger.warning("Clerk authentication is not configured. Set CLERK_SECRET_KEY in backend/.env.")
     if settings.seed_demo_data:
         with SessionLocal() as db:
             seed_demo_data(db)
@@ -42,6 +66,20 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+    if request.url.path.startswith(("/api/auth", "/api/profile")):
+        response.headers.setdefault("Cache-Control", "no-store")
+    if settings.is_production:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+    return response
+
+
 @app.exception_handler(IntegrityError)
 async def integrity_error_handler(request: Request, exc: IntegrityError):
     # Keep database internals out of API responses.
@@ -59,6 +97,7 @@ def health():
         "time": utcnow().isoformat() + "Z",
         "database": "postgresql" if settings.database_url.startswith("postgres") else "sqlite",
         "routing_mode": settings.routing_mode,
+        "clerk_configured": settings.clerk_configured,
     }
 
 

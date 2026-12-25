@@ -1,18 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, getToken, setToken } from '../lib/api'
+import { useAuth as useClerkAuth, useClerk } from '@clerk/react'
+import { ApiError, api, setTokenProvider } from '../lib/api'
 import type { Role, User } from '../types'
-
-interface LoginResponse {
-  access_token: string
-  user: User
-}
 
 interface AuthContextValue {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<User>
+  isSignedIn: boolean
+  needsOnboarding: boolean
+  accountError: string
   register: (payload: Record<string, unknown>) => Promise<User>
-  logout: () => void
+  logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
 
@@ -22,37 +20,78 @@ export function homeForRole(role: Role): string {
   return role === 'admin' ? '/admin' : '/dashboard'
 }
 
+function profileMissing(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { getToken, isLoaded, isSignedIn, userId } = useClerkAuth()
+  const { signOut } = useClerk()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [needsOnboarding, setNeedsOnboarding] = useState(false)
+  const [accountError, setAccountError] = useState('')
+
+  // Let the API client ask Clerk for the current session token.
+  useEffect(() => {
+    setTokenProvider(() => getToken())
+    return () => setTokenProvider(null)
+  }, [getToken])
 
   const refreshUser = useCallback(async () => {
-    if (!getToken()) {
+    if (!isSignedIn) {
       setUser(null)
+      setNeedsOnboarding(false)
       return
     }
+    setAccountError('')
     try {
       const me = await api<User>('/auth/me')
       setUser(me)
-    } catch {
-      setToken(null)
-      setUser(null)
+      setNeedsOnboarding(false)
+    } catch (error) {
+      if (profileMissing(error)) {
+        setUser(null)
+        setNeedsOnboarding(true)
+      } else {
+        throw error
+      }
     }
-  }, [])
+  }, [isSignedIn])
 
   useEffect(() => {
     let active = true
+    if (!isLoaded) {
+      setLoading(true)
+      return
+    }
+    if (!isSignedIn) {
+      setUser(null)
+      setNeedsOnboarding(false)
+      setAccountError('')
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
     ;(async () => {
-      if (!getToken()) {
-        setLoading(false)
-        return
-      }
       try {
         const me = await api<User>('/auth/me')
-        if (active) setUser(me)
-      } catch {
-        setToken(null)
-        if (active) setUser(null)
+        if (!active) return
+        setUser(me)
+        setNeedsOnboarding(false)
+        setAccountError('')
+      } catch (error) {
+        if (!active) return
+        if (profileMissing(error)) {
+          setUser(null)
+          setNeedsOnboarding(true)
+          setAccountError('')
+        } else {
+          setUser(null)
+          setNeedsOnboarding(false)
+          setAccountError(error instanceof Error ? error.message : 'Could not load your FoodBridge profile.')
+        }
       } finally {
         if (active) setLoading(false)
       }
@@ -60,39 +99,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false
     }
-  }, [])
+  }, [isLoaded, isSignedIn, userId])
 
   useEffect(() => {
     const onUnauthorized = () => {
-      setToken(null)
       setUser(null)
+      setNeedsOnboarding(false)
+      void signOut({ redirectUrl: '/sign-in' })
     }
     window.addEventListener('foodbridge:unauthorized', onUnauthorized)
     return () => window.removeEventListener('foodbridge:unauthorized', onUnauthorized)
-  }, [])
-
-  const login = useCallback(async (email: string, password: string) => {
-    const response = await api<LoginResponse>('/auth/login', { method: 'POST', body: { email, password }, auth: false })
-    setToken(response.access_token)
-    setUser(response.user)
-    return response.user
-  }, [])
+  }, [signOut])
 
   const register = useCallback(async (payload: Record<string, unknown>) => {
-    const response = await api<LoginResponse>('/auth/register', { method: 'POST', body: payload, auth: false })
-    setToken(response.access_token)
-    setUser(response.user)
-    return response.user
+    const created = await api<User>('/auth/register', { method: 'POST', body: payload })
+    setUser(created)
+    setNeedsOnboarding(false)
+    setAccountError('')
+    return created
   }, [])
 
-  const logout = useCallback(() => {
-    setToken(null)
-    setUser(null)
-  }, [])
+  const logout = useCallback(async () => {
+    try {
+      await signOut({ redirectUrl: '/' })
+    } finally {
+      setUser(null)
+      setNeedsOnboarding(false)
+      setAccountError('')
+    }
+  }, [signOut])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser],
+    () => ({
+      user,
+      loading,
+      isSignedIn: Boolean(isLoaded && isSignedIn),
+      needsOnboarding,
+      accountError,
+      register,
+      logout,
+      refreshUser,
+    }),
+    [user, loading, isLoaded, isSignedIn, needsOnboarding, accountError, register, logout, refreshUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

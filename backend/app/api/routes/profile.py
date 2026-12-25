@@ -2,10 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
-from app.core.security import hash_password, verify_password
 from app.db.session import get_db
 from app.models import DonorProfile, Organization, RecipientProfile, User, UserRole
-from app.schemas.auth import ChangePasswordIn, ProfileOut, ProfileUpdateIn
+from app.schemas.auth import ProfileOut, ProfileUpdateIn
 from app.services.audit import log_audit
 from app.services.serializers import org_full, user_out
 
@@ -90,15 +89,3 @@ def update_profile(payload: ProfileUpdateIn, user: User = Depends(get_current_us
     log_audit(db, user.id, "profile.updated", "user", user.id, {"fields": sorted(payload.model_dump(exclude_none=True).keys())})
     db.commit()
     return _build_profile(db, user)
-
-
-@router.post("/password")
-def change_password(payload: ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    if not verify_password(payload.current_password, user.password_hash):
-        raise HTTPException(status_code=400, detail="Current password is incorrect")
-    if verify_password(payload.new_password, user.password_hash):
-        raise HTTPException(status_code=400, detail="New password must be different from the current password")
-    user.password_hash = hash_password(payload.new_password)
-    log_audit(db, user.id, "auth.password_changed", "user", user.id)
-    db.commit()
-    return {"message": "Password updated successfully"}

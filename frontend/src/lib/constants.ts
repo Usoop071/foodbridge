@@ -100,13 +100,4 @@ export const PATHWAY_LABELS: Record<string, string> = {
   landfill: 'Residual landfill (last resort)',
 }
 
-export const DEMO_ACCOUNTS: { role: Role; label: string; email: string; blurb: string }[] = [
-  { role: 'donor', label: 'Donor', email: 'owner@demo.foodbridge', blurb: 'Sunrise Bakery, Thamel' },
-  { role: 'recipient', label: 'Recipient NGO', email: 'ngo@demo.foodbridge', blurb: 'Hope Kitchen Nepal' },
-  { role: 'volunteer', label: 'Volunteer', email: 'volunteer@demo.foodbridge', blurb: 'Nisha Rai, RouteRescue' },
-  { role: 'admin', label: 'Administrator', email: 'admin@demo.foodbridge', blurb: 'Platform operations' },
-]
-
-export const DEMO_PASSWORD = 'Demo@1234'
-
 export const CHART_COLORS = ['#1B3D2C', '#709D7C', '#C2673F', '#C58A1B', '#5B8FA8', '#8C7A6B', '#9EBEA6']

@@ -22,7 +22,7 @@ FoodBridge is a food-rescue platform built for Arbiter Hacks V1 — *Rethinking 
 React + Vite + TypeScript + Tailwind + Framer Motion + Recharts + Leaflet
         │  /api (Vite dev/preview proxy)
         ▼
-FastAPI + Pydantic + SQLAlchemy + JWT (PyJWT, bcrypt)
+FastAPI + Pydantic + SQLAlchemy + Clerk (clerk-backend-api session verification)
         │
         ▼
 SQLite by default (zero setup)  ·  PostgreSQL via DATABASE_URL (postgresql+psycopg://…)
@@ -31,6 +31,8 @@ SQLite by default (zero setup)  ·  PostgreSQL via DATABASE_URL (postgresql+psyc
 - **Backend:** `backend/app` — models, schemas, API routes, and service modules for prediction, matching, routing, FoodCycle, workflow, analytics, serializers, and audit logging.
 - **Frontend:** `frontend/src` — role-aware pages and reusable components.
 - **Roles:** `donor` (food business), `recipient` (NGO), `volunteer`, `admin`.
+- **Authentication (Clerk):** Clerk manages sign-up, sign-in, email verification, passwords, multi-factor authentication, and sessions through `@clerk/react` (`ClerkProvider`, `SignIn`, `SignUp`, `useAuth`, `useUser`, `useClerk`). The frontend sends the Clerk session token as `Authorization: Bearer <token>`; FastAPI verifies it with Clerk's official `clerk-backend-api` SDK (`authenticate_request`) and loads the Clerk profile when linking. No custom password, JWT issuing, or session-store code exists in FoodBridge.
+- **Profiles and roles:** a local `User` links to a Clerk identity by `clerk_user_id`, or once by matching the Clerk verified primary email (so seeded/pre-Clerk profiles keep working). New Clerk identities complete onboarding at `/onboarding` to create their donor, recipient NGO, or volunteer profile and organization. Unauthenticated workspace routes redirect to `/sign-in`; signing out is handled by Clerk. Deactivated local accounts are blocked immediately on API requests.
 - **Verification:** new donor/recipient organizations start `pending`, notify administrators in-app, and appear in **Administration → Verification queue** (`/admin?tab=verification`). Donors cannot publish and NGOs cannot request until verified. Verification is a human administrative decision, not food-safety certification.
 - **Analytics:** only listings with a recipient-confirmed receipt count as distributed/rescued. Redirected and expired quantities are reported separately.
 
@@ -45,7 +47,8 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-# Optional: configure via cp .env.example .env
+cp .env.example .env
+# Set CLERK_SECRET_KEY from https://dashboard.clerk.com -> API keys.
 # The app creates the schema and lazily seeds demo data when the database is empty.
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
@@ -57,6 +60,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ```bash
 cd frontend
+cp .env.example .env
+# Set VITE_CLERK_PUBLISHABLE_KEY from https://dashboard.clerk.com -> API keys.
 npm install
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
@@ -73,20 +78,22 @@ npm run preview -- --host 0.0.0.0 --port 4173
 
 Open <http://localhost:4173>. Both dev and preview proxy `/api` to the backend (`VITE_API_PROXY_TARGET`, default `http://127.0.0.1:8000`).
 
-## Demo logins
+## Authentication & demo profiles
 
-All seeded demo accounts use the password **`Demo@1234`**.
+Authentication is handled by **Clerk**. There are no application passwords or custom login sessions.
 
-| Role | Email | Landing page |
+- **New accounts:** open `/sign-up`, create a Clerk account, verify your email, then finish the FoodBridge onboarding form at `/onboarding` to choose a role and organization.
+- **Sign in:** open `/sign-in`. Clerk handles the sign-in form, password reset, MFA, and sessions.
+- **Seeded demo profiles:** the fictional demo profiles have no passwords. They link to a Clerk identity by verified primary email. To use one, create a Clerk user whose verified primary email matches the profile (or update the local profile email to match your Clerk user), then sign in.
+
+| Role | Seeded profile email | Landing page |
 | --- | --- | --- |
 | **Admin** | `admin@demo.foodbridge` | `/admin` |
 | Food donor | `owner@demo.foodbridge` | `/dashboard` |
 | Recipient NGO | `ngo@demo.foodbridge` | `/dashboard` |
 | Volunteer | `volunteer@demo.foodbridge` | `/dashboard` |
 
-The login page also has one-click demo role buttons. To log in as admin manually: open `/login`, enter `admin@demo.foodbridge` / `Demo@1234`, then go to **Administration → Verification queue** at `/admin?tab=verification`.
-
-Real accounts registered through `/register` use their own passwords and appear in the admin verification queue as unlabelled organizations.
+Real accounts created through `/sign-up` appear in the admin verification queue as unlabelled organizations once onboarding is complete.
 
 ## Core rescue workflow
 
@@ -103,13 +110,26 @@ The donor/admin screens a linked listing (`/foodcycle?listing=<id>`) and may red
 
 ## Configuration
 
+### Backend (`backend/.env`)
+
 Copy `backend/.env.example` to `backend/.env` and adjust:
 
-- `DATABASE_URL` — SQLite default or a PostgreSQL DSN.
-- `JWT_SECRET` — set a long random value in production.
+- `CLERK_SECRET_KEY` — Clerk Backend API secret key (`sk_test_…` / `sk_live_…`). Required for session verification and profile lookup.
+- `CLERK_JWT_KEY` — optional PEM public key for networkless verification; otherwise the SDK fetches the instance JWKS with the secret key.
+- `CLERK_AUTHORIZED_PARTIES` — comma-separated frontend origins allowed as the session token `azp` value (defaults to `CORS_ORIGINS`). Include every origin you serve the SPA from.
 - `CORS_ORIGINS` — comma-separated allowed origins when the frontend calls the API cross-origin.
+- `DATABASE_URL` — SQLite default or a PostgreSQL DSN.
 - `ROUTING_MODE` — `osrm` (default, with fallback) or `fallback`.
 - `SEED_DEMO_DATA` — set `false` in production if you do not want fictional demo records created on an empty database.
+
+### Frontend (`frontend/.env`)
+
+Copy `frontend/.env.example` to `frontend/.env` and set:
+
+- `VITE_CLERK_PUBLISHABLE_KEY` — Clerk publishable key (`pk_test_…` / `pk_live_…`). The frontend shows a setup notice instead of the app when it is missing.
+- `VITE_API_PROXY_TARGET` — optional dev/preview proxy target (default `http://127.0.0.1:8000`).
+
+In the Clerk Dashboard, add your local and deployed origins (for example `http://localhost:5173`, `http://localhost:4173`) and configure sign-in/sign-up URLs if you want Clerk-hosted redirects to point at `/sign-in`, `/sign-up`, or `/onboarding`.
 
 ## Honest limits
 
@@ -118,8 +138,8 @@ Copy `backend/.env.example` to `backend/.env` and adjust:
 - FoodCycle and expiration fields are decision support only; human inspection is always required and food is never auto-cleared for safety based on a date.
 - Public OSRM availability is not guaranteed; the fallback estimate is always labelled.
 - RouteRescue is single-vehicle and uses no live traffic data.
-- Authentication is JWT-based for a demo/hackathon setting; email verification, password reset, and production rate limiting are not implemented.
+- Authentication is delegated to Clerk. Running the app requires valid Clerk publishable/secret keys and allowed frontend origins; without them protected API calls fail and the frontend shows a setup notice. Seeded demo profiles need a matching Clerk email to sign in.
 
 ## Repository
 
-This repository is intended to be kept **private**. Do not commit `.env`, `foodbridge.db`, virtualenvs, or `node_modules`; `.gitignore` excludes them so personal registrations and password hashes stay local.
+This repository is intended to be kept **private**. Do not commit `.env`, `foodbridge.db`, virtualenvs, or `node_modules`; `.gitignore` excludes them so personal Clerk keys and local databases stay local.

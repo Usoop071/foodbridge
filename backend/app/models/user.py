@@ -26,7 +26,9 @@ class User(Base):
 
     id = Column(Integer, primary_key=True)
     email = Column(String(255), unique=True, nullable=False, index=True)
-    password_hash = Column(String(255), nullable=False)
+    clerk_user_id = Column(String(255), unique=True, nullable=True, index=True)
+    # Legacy column kept for existing databases; Clerk manages credentials, so this is a placeholder.
+    password_hash = Column(String(255), nullable=False, default="!clerk-managed")
     full_name = Column(String(120), nullable=False)
     phone = Column(String(30), nullable=True)
     role = Column(Enum(UserRole, name="user_role"), nullable=False, index=True)

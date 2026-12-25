@@ -5,8 +5,6 @@ import {
   Check,
   CheckCircle2,
   Clock3,
-  Eye,
-  EyeOff,
   Info,
   KeyRound,
   Loader2,
@@ -20,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import clsx from 'clsx'
+import { useClerk } from '@clerk/react'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { AREAS, CATEGORY_LABELS, CATEGORY_OPTIONS, ROLE_LABELS } from '../lib/constants'
@@ -39,6 +38,7 @@ const VEHICLES = ['bicycle', 'motorcycle', 'scooter', 'car', 'van', 'on_foot']
 
 export default function Settings() {
   const { user, refreshUser } = useAuth()
+  const { openUserProfile } = useClerk()
   const toast = useToast()
 
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -69,14 +69,6 @@ export default function Settings() {
 
   const [profileError, setProfileError] = useState('')
   const [savingProfile, setSavingProfile] = useState(false)
-
-  // Password fields
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPasswords, setShowPasswords] = useState(false)
-  const [passwordError, setPasswordError] = useState('')
-  const [savingPassword, setSavingPassword] = useState(false)
 
   const applyProfile = useCallback((data: Profile) => {
     setProfile(data)
@@ -245,39 +237,6 @@ export default function Settings() {
     setBaseLatitude(String(found.latitude))
     setBaseLongitude(String(found.longitude))
     setServiceAreas((current) => (current.includes(name) ? current : [...current, name]))
-  }
-
-  async function changePassword(event: FormEvent) {
-    event.preventDefault()
-    setPasswordError('')
-    if (!currentPassword || !newPassword) {
-      setPasswordError('Enter your current password and a new password.')
-      return
-    }
-    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-      setPasswordError('New password must be at least 8 characters and include a letter and a number.')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError('The new password and confirmation do not match.')
-      return
-    }
-    if (newPassword === currentPassword) {
-      setPasswordError('New password must be different from your current password.')
-      return
-    }
-    setSavingPassword(true)
-    try {
-      const result = await api<{ message: string }>('/profile/password', { method: 'POST', body: { current_password: currentPassword, new_password: newPassword } })
-      toast.success(result.message)
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-    } catch (err) {
-      setPasswordError(errorMessage(err))
-    } finally {
-      setSavingPassword(false)
-    }
   }
 
   if (loading) {
@@ -507,38 +466,21 @@ export default function Settings() {
             </div>
           </form>
 
-          {/* Password */}
-          <form onSubmit={changePassword} className="card mt-6 p-5 sm:p-6" noValidate>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <KeyRound className="h-5 w-5 text-forest-700" />
-                  <h2 className="text-xl font-semibold text-forest-950">Change password</h2>
-                </div>
-                <p className="mt-1 text-sm text-stone-500">8+ characters with a letter and a number. We email you whenever this account signs in or out, and other devices are signed out when you change your password.</p>
-              </div>
-              <button type="button" onClick={() => setShowPasswords((v) => !v)} className="btn-ghost btn-sm shrink-0" aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}>
-                {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showPasswords ? 'Hide' : 'Show'}
-              </button>
+          {/* Clerk-managed account security */}
+          <section className="card mt-6 p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-forest-700" />
+              <h2 className="text-xl font-semibold text-forest-950">Account security</h2>
             </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              <Field label="Current password" htmlFor="set-current" required>
-                <input id="set-current" type={showPasswords ? 'text' : 'password'} className="input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" required />
-              </Field>
-              <Field label="New password" htmlFor="set-new" required>
-                <input id="set-new" type={showPasswords ? 'text' : 'password'} className="input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" required />
-              </Field>
-              <Field label="Confirm new password" htmlFor="set-confirm" required>
-                <input id="set-confirm" type={showPasswords ? 'text' : 'password'} className="input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" required />
-              </Field>
-            </div>
-            {passwordError && <InlineAlert tone="danger" className="mt-4">{passwordError}</InlineAlert>}
+            <p className="mt-1 text-sm leading-relaxed text-stone-500">
+              Sign-in, email address, password, multi-factor authentication, and active sessions are managed securely by Clerk.
+            </p>
             <div className="mt-5 flex justify-end">
-              <button type="submit" disabled={savingPassword} className="btn-primary">
-                {savingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} {savingPassword ? 'Updating…' : 'Update password'}
+              <button type="button" onClick={() => openUserProfile()} className="btn-secondary">
+                <KeyRound className="h-4 w-4" /> Manage account in Clerk
               </button>
             </div>
-          </form>
+          </section>
         </div>
 
         {/* Sidebar */}

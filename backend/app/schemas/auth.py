@@ -1,25 +1,18 @@
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models.enums import UserRole
 
 
-def ensure_password_strength(value: str) -> str:
-    if len(value) < 8 or not any(c.isalpha() for c in value) or not any(c.isdigit() for c in value):
-        raise ValueError("Password must be at least 8 characters and include a letter and a number")
-    return value
-
-
-class LoginIn(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=1)
-
-
 class RegisterIn(BaseModel):
-    email: EmailStr
-    password: str
+    """Onboarding profile details for a signed-in Clerk identity.
+
+    Credentials, email ownership, and sessions are managed by Clerk. The local
+    profile only stores FoodBridge role, organization, and contact details.
+    """
+
     full_name: str = Field(min_length=2, max_length=120)
     phone: str | None = Field(default=None, max_length=30)
     role: Literal["donor", "recipient", "volunteer"]
@@ -47,8 +40,6 @@ class RegisterIn(BaseModel):
     service_areas: list[str] | None = None
     base_latitude: float | None = Field(default=None, ge=-90, le=90)
     base_longitude: float | None = Field(default=None, ge=-180, le=180)
-
-    _password = field_validator("password")(ensure_password_strength)
 
     @model_validator(mode="after")
     def validate_role_fields(self):
@@ -122,24 +113,10 @@ class UserOut(BaseModel):
     volunteer_profile: VolunteerProfileOut | None = None
 
 
-class TokenOut(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    expires_in: int
-    user: UserOut
-
-
 class ProfileOut(BaseModel):
     user: UserOut
     organization: OrganizationOut | None = None
     volunteer_profile: VolunteerProfileOut | None = None
-
-
-class ChangePasswordIn(BaseModel):
-    current_password: str
-    new_password: str
-
-    _password = field_validator("new_password")(ensure_password_strength)
 
 
 class ProfileUpdateIn(BaseModel):

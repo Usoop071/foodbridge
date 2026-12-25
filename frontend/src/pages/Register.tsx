@@ -1,9 +1,11 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Building2, Check, Eye, EyeOff, HeartHandshake, Loader2, Truck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, Check, HeartHandshake, Loader2, Truck } from 'lucide-react'
 import clsx from 'clsx'
+import { useUser } from '@clerk/react'
 import { Logo } from '../components/Logo'
+import { LoadingBlock } from '../components/ui'
 import { useAuth, homeForRole } from '../context/AuthContext'
 import { useToast } from '../components/Toast'
 import { AREAS, CATEGORY_OPTIONS, FOOD_CATEGORIES } from '../lib/constants'
@@ -19,16 +21,16 @@ const ROLE_CARDS: { role: RegisterRole; title: string; text: string; icon: typeo
 ]
 
 export default function Register() {
-  const { user, register } = useAuth()
+  const { user, loading, isSignedIn, needsOnboarding, accountError, register, logout } = useAuth()
+  const { user: clerkUser } = useUser()
   const navigate = useNavigate()
   const toast = useToast()
+  const clerkName = clerkUser?.fullName || [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(' ') || ''
+  const clerkEmail = clerkUser?.primaryEmailAddress?.emailAddress || ''
   const [role, setRole] = useState<RegisterRole>('donor')
   const [form, setForm] = useState({
-    full_name: '',
-    email: '',
+    full_name: clerkName,
     phone: '',
-    password: '',
-    confirm: '',
     organization_name: '',
     organization_description: '',
     business_type: 'bakery',
@@ -45,13 +47,43 @@ export default function Register() {
     max_capacity_kg: '25',
     service_areas: ['Thamel', 'New Baneshwor', 'Patan'] as string[],
   })
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   const area = useMemo(() => AREAS.find((item) => item.name === form.area) ?? AREAS[0], [form.area])
 
+  useEffect(() => {
+    if (!form.full_name && clerkName) {
+      setForm((current) => ({ ...current, full_name: clerkName }))
+    }
+  }, [clerkName, form.full_name])
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream">
+        <LoadingBlock label="Checking your session…" />
+      </div>
+    )
+  }
   if (user) return <Navigate to={homeForRole(user.role)} replace />
+  if (!isSignedIn) return <Navigate to="/sign-up" replace />
+  if (accountError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream px-5">
+        <div className="card w-full max-w-lg p-6 text-center">
+          <p className="text-sm font-medium text-forest-950">{accountError}</p>
+          <button type="button" onClick={() => void logout()} className="btn-secondary btn-sm mt-4">Sign out</button>
+        </div>
+      </div>
+    )
+  }
+  if (!needsOnboarding) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream">
+        <LoadingBlock label="Loading your profile…" />
+      </div>
+    )
+  }
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((current) => ({ ...current, [key]: value }))
@@ -66,9 +98,6 @@ export default function Register() {
 
   function validate(): string {
     if (form.full_name.trim().length < 2) return 'Enter your full name.'
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return 'Enter a valid email address.'
-    if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) return 'Password must be at least 8 characters and include a letter and a number.'
-    if (form.password !== form.confirm) return 'Passwords do not match.'
     if (role !== 'volunteer') {
       if (form.organization_name.trim().length < 2) return 'Enter your organization name.'
       if (form.address.trim().length < 5) return 'Enter your full street address.'
@@ -97,9 +126,7 @@ export default function Register() {
     const payload: Record<string, unknown> = {
       role,
       full_name: form.full_name.trim(),
-      email: form.email.trim(),
       phone: form.phone.trim() || null,
-      password: form.password,
     }
     if (role !== 'volunteer') {
       Object.assign(payload, {
@@ -136,8 +163,8 @@ export default function Register() {
       const created = await register(payload)
       toast.success(
         created.role === 'volunteer'
-          ? 'Volunteer account created. Check collection runs for assignments.'
-          : 'Account created. An administrator must verify your organization before you can transact.',
+          ? 'Volunteer profile ready. Check collection runs for assignments.'
+          : 'Profile created. An administrator must verify your organization before you can transact.',
       )
       navigate(homeForRole(created.role), { replace: true })
     } catch (err) {
@@ -155,7 +182,7 @@ export default function Register() {
           <Logo />
           <div className="flex items-center gap-2">
             <Link to="/" className="btn-ghost btn-sm hidden sm:inline-flex"><ArrowLeft className="h-4 w-4" /> Home</Link>
-            <Link to="/login" className="btn-secondary btn-sm">Sign in</Link>
+            <Link to="/sign-in" className="btn-secondary btn-sm">Sign in</Link>
           </div>
         </div>
       </header>
@@ -164,9 +191,9 @@ export default function Register() {
         <div className="mx-auto max-w-3xl">
           <div className="mb-8 text-center">
             <p className="eyebrow mb-2">Join FoodBridge</p>
-            <h1 className="text-balance text-4xl font-semibold text-forest-950 sm:text-5xl">Create your account</h1>
+            <h1 className="text-balance text-4xl font-semibold text-forest-950 sm:text-5xl">Finish your profile</h1>
             <p className="mx-auto mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-stone-600">
-              Donor and NGO accounts are reviewed by an admin before publishing or requesting food.
+              You’re signed in with Clerk. Choose how you’ll use FoodBridge — donor and NGO accounts are reviewed by an admin before publishing or requesting food.
             </p>
           </div>
 
@@ -210,6 +237,12 @@ export default function Register() {
 
           <form onSubmit={onSubmit} className="card p-6 sm:p-8" noValidate>
             <SectionTitle title="Your account" />
+            <div className="mb-4 rounded-xl border border-forest-900/10 bg-forest-50 px-4 py-3.5 text-sm">
+              <p className="font-semibold text-forest-950">Signed in as {clerkEmail || 'your verified Clerk email'}</p>
+              <p className="mt-1 text-xs leading-relaxed text-stone-600">
+                Clerk manages your email, password, and sign-in security. Complete your FoodBridge profile below.
+              </p>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="reg-name" className="label">Full name <span className="text-clay-600">*</span></label>
@@ -219,27 +252,7 @@ export default function Register() {
                 <label htmlFor="reg-phone" className="label">Phone number</label>
                 <input id="reg-phone" className="input" value={form.phone} onChange={(e) => update('phone', e.target.value)} autoComplete="tel" placeholder="98XXXXXXXX" />
               </div>
-              <div>
-                <label htmlFor="reg-email" className="label">Email address <span className="text-clay-600">*</span></label>
-                <input id="reg-email" type="email" className="input" value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" placeholder="you@organisation.org" required />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="reg-password" className="label">Password <span className="text-clay-600">*</span></label>
-                  <div className="relative">
-                    <input id="reg-password" type={showPassword ? 'text' : 'password'} className="input pr-9" value={form.password} onChange={(e) => update('password', e.target.value)} autoComplete="new-password" placeholder="8+ chars" required />
-                    <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-stone-500 hover:text-forest-900" aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="reg-confirm" className="label">Confirm <span className="text-clay-600">*</span></label>
-                  <input id="reg-confirm" type={showPassword ? 'text' : 'password'} className="input" value={form.confirm} onChange={(e) => update('confirm', e.target.value)} autoComplete="new-password" placeholder="Repeat" required />
-                </div>
-              </div>
             </div>
-            <p className="mt-2 text-xs text-stone-500">8+ characters, with a letter and a number.</p>
 
             <div className="my-7 h-px bg-forest-900/[0.08]" />
 
@@ -378,14 +391,14 @@ export default function Register() {
               <p className="text-xs text-stone-500">You agree to handle food safely and follow local requirements.</p>
               <button type="submit" disabled={submitting} className="btn-primary btn-lg shrink-0">
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                {submitting ? 'Creating account…' : 'Create account'}
+                {submitting ? 'Saving profile…' : 'Complete profile'}
                 {!submitting && <ArrowRight className="h-4 w-4" />}
               </button>
             </div>
           </form>
 
           <p className="mt-6 text-center text-sm text-stone-600">
-            Already have an account? <Link to="/login" className="link">Sign in</Link>
+            Already have an account? <Link to="/sign-in" className="link">Sign in</Link>
           </p>
         </div>
       </main>

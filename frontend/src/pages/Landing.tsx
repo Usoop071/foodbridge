@@ -123,8 +123,8 @@ export default function Landing() {
             <a href="#roles" className="transition hover:text-forest-950">For teams</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="btn-ghost btn-sm sm:px-4 sm:py-2.5 sm:text-sm">Sign in</Link>
-            <Link to="/register" className="btn-primary btn-sm sm:px-4 sm:py-2.5 sm:text-sm">
+            <Link to="/sign-in" className="btn-ghost btn-sm sm:px-4 sm:py-2.5 sm:text-sm">Sign in</Link>
+            <Link to="/sign-up" className="btn-primary btn-sm sm:px-4 sm:py-2.5 sm:text-sm">
               Get started <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -151,7 +151,7 @@ export default function Landing() {
               Predict surplus, match nearby recipients, and route every rescue to a confirmed handover.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/login" className="btn-primary btn-lg">
+              <Link to="/sign-in" className="btn-primary btn-lg">
                 Explore the platform <ArrowRight className="h-4 w-4" />
               </Link>
               <a href="#workflow" className="btn-secondary btn-lg">
@@ -218,7 +218,7 @@ export default function Landing() {
                     <div className="relative mt-5">
                       <div className="mb-2.5 flex items-center justify-between">
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest-200/55">Available now</p>
-                        <Link to="/login" className="inline-flex items-center gap-1 text-[11px] font-bold text-cream/85 hover:text-cream">
+                        <Link to="/sign-in" className="inline-flex items-center gap-1 text-[11px] font-bold text-cream/85 hover:text-cream">
                           Open map <ArrowUpRight className="h-3 w-3" />
                         </Link>
                       </div>
@@ -337,8 +337,8 @@ export default function Landing() {
                   </span>
                   <h3 className="mt-5 text-xl font-semibold text-forest-950">{role.role}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600">{role.text}</p>
-                  <Link to="/login" className="link mt-5 inline-flex items-center gap-1.5 text-sm">
-                    Open demo <ArrowRight className="h-3.5 w-3.5" />
+                  <Link to="/sign-in" className="link mt-5 inline-flex items-center gap-1.5 text-sm">
+                    Open workspace <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </Reveal>
@@ -367,13 +367,13 @@ export default function Landing() {
                 See the rescue loop in action.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-cream/75">
-                Sign in with a demo role, or create an account for your organization.
+                Sign in to your workspace, or create a FoodBridge profile for your organization.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/login" className="btn bg-cream text-forest-950 hover:bg-white btn-lg">
-                  Sign in to the demo <ArrowRight className="h-4 w-4" />
+                <Link to="/sign-in" className="btn bg-cream text-forest-950 hover:bg-white btn-lg">
+                  Sign in to FoodBridge <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/register" className="btn border border-white/20 bg-transparent text-cream hover:bg-white/10 btn-lg">
+                <Link to="/sign-up" className="btn border border-white/20 bg-transparent text-cream hover:bg-white/10 btn-lg">
                   Create an account
                 </Link>
               </div>

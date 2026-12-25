@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppShell } from './layouts/AppShell'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
+import SignUp from './pages/SignUp'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Listings from './pages/Listings'
@@ -30,7 +31,12 @@ export default function App() {
           <Routes>
             {/* Public pages */}
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/sign-in/*" element={<Login />} />
+            <Route path="/sign-up/*" element={<SignUp />} />
+            <Route path="/login" element={<Navigate to="/sign-in" replace />} />
+
+            {/* Clerk-authenticated onboarding for new users without a FoodBridge profile */}
+            <Route path="/onboarding" element={<Register />} />
             <Route path="/register" element={<Register />} />
 
             {/* Authenticated workspace */}

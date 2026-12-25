@@ -16,6 +16,9 @@ venv/
 *.sqlite
 *.sqlite3
 
+# Clerk CLI local claim metadata
+.clerk/
+
 # Node / frontend build output
 node_modules/
 dist/
