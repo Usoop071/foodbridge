@@ -8,8 +8,18 @@
       name="description"
       content="FoodBridge — turning surplus into shared resources through surplus prediction, intelligent matching, community food discovery, route rescue, and responsible waste routing."
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <title>FoodBridge — Turning surplus into shared resources</title>
+    <script>
+      // GitHub Pages serves the root 404.html for deep links; restore the app route saved there.
+      (function () {
+        var saved = sessionStorage.getItem('fb_spa_path');
+        if (saved) {
+          sessionStorage.removeItem('fb_spa_path');
+          history.replaceState(null, '', '%BASE_URL%' + saved.replace(/^\/+/, ''));
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

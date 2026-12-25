@@ -20,9 +20,11 @@ import Admin from './pages/Admin'
 import Settings from './pages/Settings'
 import NotFound from './pages/NotFound'
 
+const ROUTER_BASE = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASE}>
       <ToastProvider>
         <AuthProvider>
           <Routes>

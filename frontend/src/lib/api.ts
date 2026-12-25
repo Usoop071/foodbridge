@@ -11,6 +11,7 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'foodbridge_token'
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -49,7 +50,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
 
   let response: Response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       ...rest,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
