@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth as useClerkAuth, useClerk } from '@clerk/react'
 import { ApiError, api, setTokenProvider } from '../lib/api'
+import { appPath } from '../lib/paths'
 import type { Role, User } from '../types'
 
 interface AuthContextValue {
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Let the API client ask Clerk for the current session token.
   useEffect(() => {
-    setTokenProvider(() => getToken())
+    setTokenProvider(async () => (await getToken()) ?? null)
     return () => setTokenProvider(null)
   }, [getToken])
 
@@ -105,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onUnauthorized = () => {
       setUser(null)
       setNeedsOnboarding(false)
-      void signOut({ redirectUrl: '/sign-in' })
+      void signOut({ redirectUrl: appPath('/sign-in') })
     }
     window.addEventListener('foodbridge:unauthorized', onUnauthorized)
     return () => window.removeEventListener('foodbridge:unauthorized', onUnauthorized)
@@ -121,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await signOut({ redirectUrl: '/' })
+      await signOut({ redirectUrl: appPath('/') })
     } finally {
       setUser(null)
       setNeedsOnboarding(false)

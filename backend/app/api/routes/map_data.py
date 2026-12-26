@@ -62,12 +62,10 @@ def map_data(
                 "pickup_area": l.pickup_area,
                 "latitude": l.latitude,
                 "longitude": l.longitude,
-                "is_demo": l.is_demo,
                 "organization": {
                     "id": l.organization.id,
                     "name": l.organization.name,
                     "area": l.organization.area,
-                    "is_demo": l.organization.is_demo,
                 },
             }
             for l in listings
@@ -81,11 +79,10 @@ def map_data(
                 "address": o.address,
                 "latitude": o.latitude,
                 "longitude": o.longitude,
-                "is_demo": o.is_demo,
             }
             for o in orgs
         ],
-        "note": "Only verified organizations and currently available, unexpired donations are shown. Demo records are labelled is_demo.",
+        "note": "Only verified organizations and currently available, unexpired donations are shown.",
     }
 
 
@@ -99,8 +96,6 @@ def public_impact(db: Session = Depends(get_db)):
         .all()
     )
     completed_kg = round(sum(l.quantity_kg for l in completed), 1)
-    demo_completed_kg = round(sum(l.quantity_kg for l in completed if l.is_demo), 1)
-    real_completed_kg = round(completed_kg - demo_completed_kg, 1)
     redirected_kg = round(
         float(
             db.query(func.coalesce(func.sum(WasteProcessingRecord.quantity_kg), 0.0))
@@ -135,9 +130,6 @@ def public_impact(db: Session = Depends(get_db)):
         "active_listings": len(active),
         "verified_ngos": int(verified_ngos),
         "verified_businesses": int(verified_businesses),
-        "demo_completed_kg": demo_completed_kg,
-        "real_completed_kg": real_completed_kg,
-        "includes_demo_data": demo_completed_kg > 0,
         "active_listing_preview": [
             {
                 "id": l.id,
@@ -147,9 +139,8 @@ def public_impact(db: Session = Depends(get_db)):
                 "area": l.pickup_area,
                 "safe_deadline": l.safe_deadline.isoformat() + "Z",
                 "donor_name": l.organization.name,
-                "is_demo": l.is_demo,
             }
             for l in active[:3]
         ],
-        "note": "Figures are computed live from FoodBridge records. Completed/demo split is shown so seeded demo data is never presented as real-world impact.",
+        "note": "Figures are computed live from FoodBridge records. Only recipient-confirmed receipts count as distributed food; listed food is never counted as rescued.",
     }

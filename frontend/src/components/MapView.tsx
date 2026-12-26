@@ -135,7 +135,6 @@ export function MapView({
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-forest-600">{CATEGORY_LABELS[listing.category]}</span>
-                      {listing.is_demo && <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-bold text-stone-500">DEMO</span>}
                     </div>
                     <p className="mt-1.5 font-display text-lg font-semibold leading-tight text-forest-950">{listing.title}</p>
                     <p className="mt-1 text-xs text-stone-500">{listing.organization.name} · {listing.pickup_area}</p>

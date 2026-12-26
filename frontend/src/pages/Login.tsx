@@ -3,6 +3,7 @@ import { SignIn } from '@clerk/react'
 import { AuthLayout } from '../components/AuthLayout'
 import { LoadingBlock } from '../components/ui'
 import { homeForRole, useAuth } from '../context/AuthContext'
+import { appPath } from '../lib/paths'
 
 export default function Login() {
   const { user, loading, isSignedIn, needsOnboarding } = useAuth()
@@ -25,10 +26,10 @@ export default function Login() {
         <div className="flex justify-center sm:justify-start">
           <SignIn
             routing="path"
-            path="/sign-in"
-            signInUrl="/sign-in"
-            signUpUrl="/sign-up"
-            fallbackRedirectUrl="/dashboard"
+            path={appPath('/sign-in')}
+            signInUrl={appPath('/sign-in')}
+            signUpUrl={appPath('/sign-up')}
+            fallbackRedirectUrl={appPath('/dashboard')}
           />
         </div>
       )}

@@ -54,7 +54,7 @@ export function AuthLayout({
           </div>
         </div>
         <p className="relative text-xs leading-relaxed text-forest-200/45">
-          Demo workspaces use fictional Kathmandu organizations.
+          Food rescue for Kathmandu Valley.
         </p>
       </div>
 
@@ -74,7 +74,7 @@ export function AuthLayout({
             {children}
             <p className="mt-6 flex items-start gap-2 rounded-xl bg-forest-50 px-3.5 py-3 text-xs leading-relaxed text-forest-800">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Authentication, email verification, and sessions are securely managed by Clerk. Demo data is fictional.</span>
+              <span>Authentication, email verification, and sessions are securely managed by Clerk.</span>
             </p>
           </motion.div>
         </div>

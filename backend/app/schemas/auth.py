@@ -84,7 +84,6 @@ class OrganizationBrief(BaseModel):
     latitude: float
     longitude: float
     verification_status: str
-    is_demo: bool
 
 
 class OrganizationOut(OrganizationBrief):

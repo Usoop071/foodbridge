@@ -162,7 +162,6 @@ export default function Analytics() {
       ['Perspective', data.perspective],
       ['Range (days)', String(data.range_days)],
       ['Generated at (UTC)', data.generated_at],
-      ['Includes demo data', String(data.includes_demo_data)],
       [],
       ['Metric', 'Value'],
       ...Object.entries(data.metrics).map(([key, value]) => [key, value === null ? '' : String(value)]),
@@ -225,17 +224,6 @@ export default function Analytics() {
 
       {data && m && perf && (
         <>
-          {data.includes_demo_data && (
-            <InlineAlert tone="info" className="mb-6">
-              <div className="flex items-start gap-2.5">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
-                <p className="text-xs leading-relaxed">
-                  Includes clearly labelled <strong>demo records</strong>. They are fictional and not real-world impact.
-                </p>
-              </div>
-            </InlineAlert>
-          )}
-
           {/* Role-specific stat cards */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {role !== 'recipient' && role !== 'volunteer' && (
@@ -460,7 +448,6 @@ export default function Analytics() {
               <div className="mt-5 grid gap-2.5 rounded-xl bg-forest-50 p-4 text-xs leading-relaxed text-stone-600 sm:grid-cols-2">
                 <p><strong className="text-forest-950">Not counted as rescued:</strong> listed, undelivered, or unconfirmed food.</p>
                 <p><strong className="text-forest-950">Waste diversions:</strong> reported separately, never added to distributed kilograms.</p>
-                <p><strong className="text-forest-950">Demo data:</strong> fictional. {data.includes_demo_data ? 'Included and labelled in this view.' : 'None in this view.'}</p>
                 <p><strong className="text-forest-950">Time zone:</strong> grouped by UTC date; displayed in Nepal Time.</p>
               </div>
             </section>

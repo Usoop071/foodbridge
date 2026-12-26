@@ -16,7 +16,6 @@ from app.models import (
     RoutePlan,
     User,
     UserRole,
-    VolunteerProfile,
 )
 from app.schemas.donation import (
     ApproveIn,
@@ -137,6 +136,28 @@ def approve_request(
     if listing.status != ListingStatus.available or listing.safe_deadline <= now:
         raise HTTPException(status_code=409, detail="This listing is no longer available for approval")
 
+    # The donor/admin chooses how to distribute: hold the listing and pick a
+    # volunteer later, assign an explicitly selected volunteer, or explicitly
+    # opt in to automatic recommendation. Nothing is auto-dispatched by default.
+    chosen = None
+    if payload.volunteer_id is not None:
+        chosen = (
+            db.query(User)
+            .options(joinedload(User.volunteer_profile))
+            .filter(User.id == payload.volunteer_id, User.role == UserRole.volunteer, User.is_active.is_(True))
+            .first()
+        )
+        if chosen is None or chosen.volunteer_profile is None:
+            raise HTTPException(status_code=422, detail="Selected volunteer is not an active volunteer")
+        if not chosen.volunteer_profile.is_available:
+            raise HTTPException(status_code=422, detail="Selected volunteer is currently marked unavailable")
+        if chosen.volunteer_profile.max_capacity_kg < listing.quantity_kg:
+            raise HTTPException(status_code=422, detail="Selected volunteer's carrying capacity is below the listing quantity")
+        if len(active_assignments_for_volunteer(db, chosen.id)) >= 4:
+            raise HTTPException(status_code=422, detail="Selected volunteer already has 4 active stops")
+    elif payload.auto_assign:
+        chosen, _ = recommend_volunteer(db, listing)
+
     # Approve this request and close competing pending requests.
     req.status = RequestStatus.approved
     req.approved_at = now
@@ -159,74 +180,57 @@ def approve_request(
 
     assignment = None
     route = None
-    chosen = None
     dispatch_note = ""
-    if payload.auto_assign:
-        if payload.volunteer_id is not None:
-            chosen = (
-                db.query(User)
-                .options(joinedload(User.volunteer_profile))
-                .filter(User.id == payload.volunteer_id, User.role == UserRole.volunteer, User.is_active.is_(True))
-                .first()
-            )
-            if chosen is None or chosen.volunteer_profile is None:
-                raise HTTPException(status_code=422, detail="Selected volunteer is not an active volunteer")
-            if not chosen.volunteer_profile.is_available:
-                raise HTTPException(status_code=422, detail="Selected volunteer is currently marked unavailable")
-            if chosen.volunteer_profile.max_capacity_kg < listing.quantity_kg:
-                raise HTTPException(status_code=422, detail="Selected volunteer's carrying capacity is below the listing quantity")
-        else:
-            chosen, _ = recommend_volunteer(db, listing)
-        if chosen is not None:
-            assignment = CollectionAssignment(
-                listing_id=listing.id,
-                volunteer_id=chosen.id,
-                status=AssignmentStatus.assigned,
-                assigned_at=now,
-            )
-            db.add(assignment)
-            listing.status = ListingStatus.assigned
-            db.flush()
-            active = active_assignments_for_volunteer(db, chosen.id, include=assignment)
-            route = build_route(db, chosen, active)
-            dispatch_note = f" {chosen.full_name} has been assigned and the collection route is ready."
-            notify_user(
-                db,
-                chosen.id,
-                NotificationType.assignment,
-                "New collection assignment",
-                f"Collect '{listing.title}' ({listing.quantity_kg:g} kg) from {listing.organization.name}, {listing.pickup_area}, before {listing.safe_deadline:%b %d, %I:%M %p} UTC. Accept the assignment to begin.",
-                "/routes",
-            )
-            notify_org(
-                db,
-                req.recipient_organization_id,
-                NotificationType.approval,
-                "Request approved — collection arranged",
-                f"Your request for '{listing.title}' was approved. {chosen.full_name} will collect it; you will be notified when it is on the way." + dispatch_note,
-                f"/listings/{listing.id}",
-            )
-            log_audit(db, user.id, "route.planned", "route_plan", route.id, {"listing_ids": sorted({s["listing_id"] for s in route.stops}), "volunteer_id": chosen.id, "source": route.source})
-        else:
-            dispatch_note = " No volunteer is currently available; the listing is reserved and can be dispatched from RouteRescue."
-            notify_org(
-                db,
-                req.recipient_organization_id,
-                NotificationType.approval,
-                "Request approved",
-                f"Your request for '{listing.title}' was approved. The donor is arranging a volunteer for collection.",
-                f"/listings/{listing.id}",
-            )
-            notify_org(
-                db,
-                listing.organization_id,
-                NotificationType.assignment,
-                "Volunteer needed",
-                f"'{listing.title}' is approved and reserved, but no volunteer was available automatically. Use RouteRescue to assign one.",
-                f"/listings/{listing.id}",
-            )
+    if chosen is not None:
+        assignment = CollectionAssignment(
+            listing_id=listing.id,
+            volunteer_id=chosen.id,
+            status=AssignmentStatus.assigned,
+            assigned_at=now,
+        )
+        db.add(assignment)
+        listing.status = ListingStatus.assigned
+        db.flush()
+        active = active_assignments_for_volunteer(db, chosen.id, include=assignment)
+        route = build_route(db, chosen, active)
+        dispatch_note = f" {chosen.full_name} has been assigned and the collection route is ready."
+        notify_user(
+            db,
+            chosen.id,
+            NotificationType.assignment,
+            "New collection assignment",
+            f"Collect '{listing.title}' ({listing.quantity_kg:g} kg) from {listing.organization.name}, {listing.pickup_area}, before {listing.safe_deadline:%b %d, %I:%M %p} UTC. Accept the assignment to begin.",
+            "/routes",
+        )
+        notify_org(
+            db,
+            req.recipient_organization_id,
+            NotificationType.approval,
+            "Request approved — collection arranged",
+            f"Your request for '{listing.title}' was approved. {chosen.full_name} will collect it; you will be notified when it is on the way." + dispatch_note,
+            f"/listings/{listing.id}",
+        )
+        log_audit(db, user.id, "route.planned", "route_plan", route.id, {"listing_ids": sorted({s["listing_id"] for s in route.stops}), "volunteer_id": chosen.id, "source": route.source})
+    elif payload.auto_assign:
+        dispatch_note = " No volunteer is currently available; the listing is reserved and can be dispatched later."
+        notify_org(
+            db,
+            req.recipient_organization_id,
+            NotificationType.approval,
+            "Request approved",
+            f"Your request for '{listing.title}' was approved. The donor is arranging a volunteer for collection.",
+            f"/listings/{listing.id}",
+        )
+        notify_org(
+            db,
+            listing.organization_id,
+            NotificationType.assignment,
+            "Volunteer needed",
+            f"'{listing.title}' is approved and reserved, but no volunteer was available automatically. Choose a volunteer from the listing page to dispatch it.",
+            f"/listings/{listing.id}",
+        )
     else:
-        dispatch_note = " The listing is reserved; assign a volunteer from RouteRescue when ready."
+        dispatch_note = " The listing is reserved; choose a volunteer from the listing page or RouteRescue when ready."
         notify_org(
             db,
             req.recipient_organization_id,

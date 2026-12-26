@@ -59,7 +59,6 @@ class Organization(Base):
         Enum(VerificationStatus, name="verification_status"), nullable=False, default=VerificationStatus.pending, index=True
     )
     verification_note = Column(Text, nullable=True)
-    is_demo = Column(Boolean, nullable=False, default=False)
     created_at = Column(DateTime, nullable=False, default=utcnow)
     updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 

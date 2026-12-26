@@ -52,7 +52,6 @@ def build_analytics(db: Session, user: User, days: int = 30) -> dict:
 
     category_rows: dict[str, dict[str, float]] = defaultdict(lambda: {"listed_kg": 0.0, "distributed_kg": 0.0, "redirected_kg": 0.0})
     trend_rows: dict[str, dict[str, float]] = {d.isoformat(): {"listed_kg": 0.0, "distributed_kg": 0.0, "redirected_kg": 0.0} for d in days_axis}
-    includes_demo = False
     status_breakdown = []
     top_recipients = []
 
@@ -69,7 +68,6 @@ def build_analytics(db: Session, user: User, days: int = 30) -> dict:
             listings_query = listings_query.filter(FoodListing.organization_id == org_id)
         listings = listings_query.all()
         scope_ids = {listing.id for listing in listings}
-        includes_demo = any(listing.is_demo for listing in listings)
 
         # --- Listing events within the selected window ---
         listed = [l for l in listings if start <= l.created_at <= now]
@@ -232,7 +230,6 @@ def build_analytics(db: Session, user: User, days: int = 30) -> dict:
             actual = r.listing.quantity_kg
             add_category(r.listing.category.value, "distributed_kg", actual)
             add_trend(_day_key(r.completed_at), "distributed_kg", actual)
-            includes_demo = includes_demo or r.listing.is_demo
         completed_ids = {r.listing_id for r in completed}
         assign_all = (
             db.query(CollectionAssignment)
@@ -333,7 +330,6 @@ def build_analytics(db: Session, user: User, days: int = 30) -> dict:
             add_category(a.listing.category.value, "distributed_kg", a.listing.quantity_kg)
             record = a.delivery_record
             add_trend(_day_key(record.received_at if record else a.completed_at), "distributed_kg", a.listing.quantity_kg)
-            includes_demo = includes_demo or a.listing.is_demo
         expired_assignments = [a for a in assignments if a.status == AssignmentStatus.cancelled and a.cancelled_at and start <= a.cancelled_at <= now]
         expired_kg = _sum(a.listing.quantity_kg for a in expired_assignments)
         completed_count = len(completed_assignments)
@@ -409,7 +405,6 @@ def build_analytics(db: Session, user: User, days: int = 30) -> dict:
         "perspective": perspective,
         "range_days": days,
         "generated_at": now,
-        "includes_demo_data": includes_demo,
         "metrics": metrics,
         "category_distribution": categories,
         "trends": trends,

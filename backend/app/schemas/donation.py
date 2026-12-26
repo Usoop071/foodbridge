@@ -13,7 +13,7 @@ class RequestCreate(BaseModel):
 
 
 class ApproveIn(BaseModel):
-    auto_assign: bool = True
+    auto_assign: bool = False
     volunteer_id: int | None = None
     decision_note: str | None = Field(default=None, max_length=500)
 
@@ -150,7 +150,7 @@ class RoutePlanOut(BaseModel):
 
 class RoutePlanIn(BaseModel):
     listing_id: int | None = None
-    volunteer_id: int | None = None
+    volunteer_id: int
     reoptimize: bool = True
 
 

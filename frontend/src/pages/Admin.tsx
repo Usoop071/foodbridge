@@ -500,7 +500,6 @@ export default function Admin() {
                         <td>
                           <p className="font-bold text-forest-950">{org.name}</p>
                           <p className="mt-0.5 text-xs text-stone-500">{org.contact_email}</p>
-                          {org.is_demo && <span className="mt-1 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-bold text-stone-500">DEMO</span>}
                         </td>
                         <td><p className="font-semibold text-forest-900">{org.org_type === 'ngo' ? 'Recipient NGO' : 'Food donor'}</p><p className="mt-0.5 text-xs text-stone-500">{org.area}, {org.city}</p></td>
                         <td className="max-w-[280px]"><p className="text-xs leading-relaxed text-stone-600">{orgSummary(org)}</p></td>
@@ -611,7 +610,7 @@ export default function Admin() {
                               </div>
                             </div>
                           </td>
-                          <td><p className="text-sm font-semibold text-forest-900">{item.organization.name}</p>{item.is_demo && <span className="mt-1 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[9px] font-bold text-stone-500">DEMO</span>}</td>
+                          <td><p className="text-sm font-semibold text-forest-900">{item.organization.name}</p></td>
                           <td className="whitespace-nowrap font-bold text-forest-950">{kg(item.quantity_kg)}</td>
                           <td><Badge status={item.status} /></td>
                           <td className="whitespace-nowrap text-xs text-stone-500">{formatDateTime(item.safe_deadline, false)}</td>

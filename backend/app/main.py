@@ -10,8 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.security import utcnow
-from app.db.session import Base, SessionLocal, engine
-from app.seed import seed_demo_data
+from app.db.session import Base, engine
 
 settings = get_settings()
 logger = logging.getLogger("app.main")
@@ -33,6 +32,16 @@ def _ensure_schema_compatibility() -> None:
                 text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_clerk_user_id ON users (clerk_user_id)")
             )
         logger.info("Added clerk_user_id column to existing users table.")
+    # Remove the legacy demo flag columns from older databases. Demo seeding is gone.
+    inspector = inspect(engine)
+    for table in ("organizations", "food_listings"):
+        if table not in inspector.get_table_names():
+            continue
+        columns = {column["name"] for column in inspector.get_columns(table)}
+        if "is_demo" in columns:
+            with engine.begin() as connection:
+                connection.execute(text(f"ALTER TABLE {table} DROP COLUMN is_demo"))
+            logger.info("Dropped legacy is_demo column from %s.", table)
 
 
 @asynccontextmanager
@@ -44,9 +53,6 @@ async def lifespan(app: FastAPI):
     _ensure_schema_compatibility()
     if not settings.clerk_configured:
         logger.warning("Clerk authentication is not configured. Set CLERK_SECRET_KEY in backend/.env.")
-    if settings.seed_demo_data:
-        with SessionLocal() as db:
-            seed_demo_data(db)
     yield
 
 

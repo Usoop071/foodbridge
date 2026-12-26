@@ -66,7 +66,7 @@ const WORKFLOW = [
   { title: 'Flag urgency', text: 'WasteWise marks the listing as time-sensitive.', icon: BrainCircuit },
   { title: 'Match nearby NGOs', text: 'Verified recipients are ranked by fit and distance.', icon: HeartHandshake },
   { title: 'Request and approve', text: 'An NGO requests; the donor approves one recipient.', icon: PackageCheck },
-  { title: 'Plan the rescue', text: 'RouteRescue assigns a volunteer and a pickup route.', icon: Route },
+  { title: 'Plan the rescue', text: 'The donor chooses a volunteer and plans the pickup route.', icon: Route },
   { title: 'Confirm receipt', text: 'Recipient confirmation records the food as rescued.', icon: CheckCircle2 },
 ]
 
@@ -158,7 +158,7 @@ export default function Landing() {
                 See how it works
               </a>
             </div>
-            <p className="mt-6 text-xs font-semibold text-stone-500">Four role workspaces · Confirmed handovers only · Demo data labelled</p>
+            <p className="mt-6 text-xs font-semibold text-stone-500">Four role workspaces · Confirmed handovers only</p>
           </div>
 
           <div className="lg:col-span-5">
@@ -247,7 +247,7 @@ export default function Landing() {
                       )}
                     </div>
                     <p className="relative mt-4 text-[10px] leading-relaxed text-forest-200/45">
-                      Includes {kg(impact.demo_completed_kg, 0)} demo and {kg(impact.real_completed_kg, 0)} other confirmed. Listed food is never counted as rescued.
+                      Only recipient-confirmed receipts count as rescued. Listed food is never counted as rescued.
                     </p>
                   </>
                 )}
@@ -386,7 +386,7 @@ export default function Landing() {
         <div className="container-page flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <Logo />
           <p className="text-xs text-stone-500">
-            Demo organizations and listings are fictional. © {new Date().getFullYear()} FoodBridge.
+            Food rescue for Kathmandu Valley. © {new Date().getFullYear()} FoodBridge.
           </p>
         </div>
       </footer>

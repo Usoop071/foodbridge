@@ -514,7 +514,6 @@ export default function Settings() {
                 </div>
               )}
               <p className="mt-3 text-[11px] leading-relaxed text-stone-500">Verification is an admin decision, not food-safety certification.</p>
-              {org.is_demo && <p className="mt-3 rounded-lg bg-stone-100 px-3 py-2 text-[11px] text-stone-600"><strong>Demo organization:</strong> fictional seed data.</p>}
             </section>
           )}
 
@@ -539,9 +538,9 @@ export default function Settings() {
           <section className="card p-5 sm:p-6">
             <div className="flex items-center gap-2 text-forest-800">
               <Info className="h-4 w-4" />
-              <p className="text-sm font-bold">Time zone & demo data</p>
+              <p className="text-sm font-bold">Time zone</p>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-stone-600">Times display in Nepal Time (NPT, UTC+05:45). Seeded demo data is labelled.</p>
+            <p className="mt-2.5 text-xs leading-relaxed text-stone-600">Times display in Nepal Time (NPT, UTC+05:45).</p>
             <Link to={role === 'admin' ? '/admin' : role === 'recipient' ? '/discover' : role === 'volunteer' ? '/routes' : '/listings'} className="btn-secondary btn-sm mt-4">Back to workspace</Link>
           </section>
         </div>

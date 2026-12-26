@@ -22,7 +22,6 @@ class Settings(BaseSettings):
     osrm_base_url: str = "https://router.project-osrm.org"
     osrm_timeout_seconds: float = 3.0
     routing_mode: str = "osrm"  # "osrm" tries OSRM then falls back; "fallback" uses local haversine heuristic
-    seed_demo_data: bool = True
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

@@ -4,8 +4,6 @@
 
 FoodBridge is a food-rescue platform built for Arbiter Hacks V1 — *Rethinking Waste*. It connects verified food donors, recipient NGOs, volunteers, and platform administrators through one auditable workflow: list surplus, match nearby recipients, approve a request, plan a single-vehicle collection route, confirm pickup and delivery, and only count food as rescued after the recipient confirms receipt.
 
-> Demo organizations, listings, history, and analytics are fictional, clearly labelled **Demo data**, and refer to Kathmandu Valley neighborhoods. They do not represent real partnerships. Real offers published by real donor accounts are stored without the demo flag and can be isolated with the **Real offers only** filter.
-
 ## Modules
 
 | Module | What it does |
@@ -32,7 +30,7 @@ SQLite by default (zero setup)  ·  PostgreSQL via DATABASE_URL (postgresql+psyc
 - **Frontend:** `frontend/src` — role-aware pages and reusable components.
 - **Roles:** `donor` (food business), `recipient` (NGO), `volunteer`, `admin`.
 - **Authentication (Clerk):** Clerk manages sign-up, sign-in, email verification, passwords, multi-factor authentication, and sessions through `@clerk/react` (`ClerkProvider`, `SignIn`, `SignUp`, `useAuth`, `useUser`, `useClerk`). The frontend sends the Clerk session token as `Authorization: Bearer <token>`; FastAPI verifies it with Clerk's official `clerk-backend-api` SDK (`authenticate_request`) and loads the Clerk profile when linking. No custom password, JWT issuing, or session-store code exists in FoodBridge.
-- **Profiles and roles:** a local `User` links to a Clerk identity by `clerk_user_id`, or once by matching the Clerk verified primary email (so seeded/pre-Clerk profiles keep working). New Clerk identities complete onboarding at `/onboarding` to create their donor, recipient NGO, or volunteer profile and organization. Unauthenticated workspace routes redirect to `/sign-in`; signing out is handled by Clerk. Deactivated local accounts are blocked immediately on API requests.
+- **Profiles and roles:** a local `User` links to a Clerk identity by `clerk_user_id`, or once by matching the Clerk verified primary email (so pre-Clerk profiles keep working). New Clerk identities complete onboarding at `/onboarding` to create their donor, recipient NGO, or volunteer profile and organization. Unauthenticated workspace routes redirect to `/sign-in`; signing out is handled by Clerk. Deactivated local accounts are blocked immediately on API requests.
 - **Verification:** new donor/recipient organizations start `pending`, notify administrators in-app, and appear in **Administration → Verification queue** (`/admin?tab=verification`). Donors cannot publish and NGOs cannot request until verified. Verification is a human administrative decision, not food-safety certification.
 - **Analytics:** only listings with a recipient-confirmed receipt count as distributed/rescued. Redirected and expired quantities are reported separately.
 
@@ -49,12 +47,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 # Set CLERK_SECRET_KEY from https://dashboard.clerk.com -> API keys.
-# The app creates the schema and lazily seeds demo data when the database is empty.
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 - API health: <http://127.0.0.1:8000/api/health>
-- Optional manual reseed: remove `backend/foodbridge.db` and run `python -m app.seed`
+- The database starts empty. Create real accounts through `/sign-up` and onboarding.
 
 ### 2. Frontend (development)
 
@@ -78,29 +75,23 @@ npm run preview -- --host 0.0.0.0 --port 4173
 
 Open <http://localhost:4173>. Both dev and preview proxy `/api` to the backend (`VITE_API_PROXY_TARGET`, default `http://127.0.0.1:8000`).
 
-## Authentication & demo profiles
+## Authentication & profiles
 
-Authentication is handled by **Clerk**. There are no application passwords or custom login sessions.
+Authentication is handled by **Clerk**. There are no application passwords, seeded demo accounts, or custom login sessions.
 
 - **New accounts:** open `/sign-up`, create a Clerk account, verify your email, then finish the FoodBridge onboarding form at `/onboarding` to choose a role and organization.
 - **Sign in:** open `/sign-in`. Clerk handles the sign-in form, password reset, MFA, and sessions.
-- **Seeded demo profiles:** the fictional demo profiles have no passwords. They link to a Clerk identity by verified primary email. To use one, create a Clerk user whose verified primary email matches the profile (or update the local profile email to match your Clerk user), then sign in.
+- **Sign out:** use the account menu in the workspace shell; Clerk clears the session.
+- **Existing profiles:** a local profile created before the Clerk migration links once to a Clerk identity whose verified primary email matches the profile email.
 
-| Role | Seeded profile email | Landing page |
-| --- | --- | --- |
-| **Admin** | `admin@demo.foodbridge` | `/admin` |
-| Food donor | `owner@demo.foodbridge` | `/dashboard` |
-| Recipient NGO | `ngo@demo.foodbridge` | `/dashboard` |
-| Volunteer | `volunteer@demo.foodbridge` | `/dashboard` |
-
-Real accounts created through `/sign-up` appear in the admin verification queue as unlabelled organizations once onboarding is complete.
+New donor and recipient organizations start `pending` and wait for an administrator in **Administration → Verification queue**. Create or promote an administrator account deliberately; no administrator account is seeded.
 
 ## Core rescue workflow
 
 1. Verified donor publishes surplus → server computes and persists ranked NGO matches.
 2. Verified recipient requests a quantity → server checks storage and cold-storage capacity.
-3. Donor approves one request → listing becomes `reserved`; other pending requests expire.
-4. RouteRescue auto-assigns an eligible volunteer and builds a route, or the donor/admin dispatches manually from the reserved listing.
+3. Donor/admin approves one request and explicitly controls distribution: reserve now and choose a volunteer next (default), assign a volunteer they select, or opt in to automatic volunteer ranking. Other pending requests are declined.
+4. If the listing is reserved, the donor/admin picks an eligible volunteer from the listing page or requests page. RouteRescue creates the assignment and builds a single-vehicle route for that volunteer.
 5. Volunteer accepts → confirms pickup (inspection) → confirms delivery.
 6. Recipient confirms receipt → listing becomes `completed`, and only then do distributed kilograms and meal-equivalent estimates update.
 
@@ -120,7 +111,6 @@ Copy `backend/.env.example` to `backend/.env` and adjust:
 - `CORS_ORIGINS` — comma-separated allowed origins when the frontend calls the API cross-origin.
 - `DATABASE_URL` — SQLite default or a PostgreSQL DSN.
 - `ROUTING_MODE` — `osrm` (default, with fallback) or `fallback`.
-- `SEED_DEMO_DATA` — set `false` in production if you do not want fictional demo records created on an empty database.
 
 ### Frontend (`frontend/.env`)
 
@@ -133,12 +123,11 @@ In the Clerk Dashboard, add your local and deployed origins (for example `http:/
 
 ## Honest limits
 
-- Seeded records are fictional demo data and are labelled throughout the UI.
 - Listings are not counted as rescued until recipient receipt is confirmed.
 - FoodCycle and expiration fields are decision support only; human inspection is always required and food is never auto-cleared for safety based on a date.
 - Public OSRM availability is not guaranteed; the fallback estimate is always labelled.
 - RouteRescue is single-vehicle and uses no live traffic data.
-- Authentication is delegated to Clerk. Running the app requires valid Clerk publishable/secret keys and allowed frontend origins; without them protected API calls fail and the frontend shows a setup notice. Seeded demo profiles need a matching Clerk email to sign in.
+- Authentication is delegated to Clerk. Running the app requires valid Clerk publishable/secret keys and allowed frontend origins; without them protected API calls fail and the frontend shows a setup notice.
 
 ## Repository
 

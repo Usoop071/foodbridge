@@ -20,7 +20,6 @@ export default function Discover() {
   const [sort, setSort] = useState<SortKey>('auto')
   const [maxDistance, setMaxDistance] = useState(15)
   const [hideBlocked, setHideBlocked] = useState(false)
-  const [realOnly, setRealOnly] = useState(false)
 
   const load = useCallback(async () => {
     setError('')
@@ -38,7 +37,6 @@ export default function Discover() {
 
   const processed = useMemo(() => {
     let data = [...(listings ?? [])]
-    if (realOnly) data = data.filter((l) => !l.is_demo)
     if (category !== 'all') data = data.filter((l) => l.category === category)
     if (search.trim()) {
       const q = search.trim().toLowerCase()
@@ -51,11 +49,9 @@ export default function Discover() {
     else if (sort === 'newest') data.sort((a, b) => new Date(`${b.created_at}Z`).getTime() - new Date(`${a.created_at}Z`).getTime())
     else data.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1) || new Date(`${a.safe_deadline}Z`).getTime() - new Date(`${b.safe_deadline}Z`).getTime())
     return data
-  }, [listings, category, search, sort, maxDistance, hideBlocked, realOnly])
+  }, [listings, category, search, sort, maxDistance, hideBlocked])
 
-  const eligibleCount = useMemo(() => (listings ?? []).filter((l) => l.match_score != null && l.match_score >= 60 && (!realOnly || !l.is_demo)).length, [listings, realOnly])
-  const realCount = useMemo(() => (listings ?? []).filter((l) => !l.is_demo).length, [listings])
-  const demoCount = useMemo(() => (listings ?? []).filter((l) => l.is_demo).length, [listings])
+  const eligibleCount = useMemo(() => (listings ?? []).filter((l) => l.match_score != null && l.match_score >= 60).length, [listings])
   const org = user?.organization
   const blocked = org && org.verification_status !== 'verified'
 
@@ -110,15 +106,9 @@ export default function Discover() {
               <input type="checkbox" checked={hideBlocked} onChange={(e) => setHideBlocked(e.target.checked)} className="h-4 w-4 accent-forest-800" />
               Hide blockers (category, storage, deadline)
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-600">
-              <input type="checkbox" checked={realOnly} onChange={(e) => setRealOnly(e.target.checked)} className="h-4 w-4 accent-forest-800" />
-              Real offers only (hide demo)
-            </label>
           </div>
           <p className="text-xs text-stone-500">
-            {listings
-              ? `${processed.length} of ${listings.length} available · ${realCount} real ${realCount === 1 ? 'offer' : 'offers'} · ${demoCount} demo`
-              : 'Loading listings…'}
+            {listings ? `${processed.length} of ${listings.length} available` : 'Loading listings…'}
           </p>
         </div>
       </div>
@@ -130,21 +120,17 @@ export default function Discover() {
         <div className="card">
           <EmptyState
             icon={Compass}
-            title={listings.length === 0 ? 'No surplus is available right now' : realOnly && realCount === 0 ? 'No real offers are listed right now' : 'No listings match these filters'}
+            title={listings.length === 0 ? 'No surplus is available right now' : 'No listings match these filters'}
             description={
               listings.length === 0
                 ? 'New surplus will appear here when verified donors publish it.'
-                : realOnly && realCount === 0
-                  ? 'All current listings are labelled demo records. Real offers appear when a verified donor publishes one.'
-                  : 'Widen the distance or clear your filters.'
+                : 'Widen the distance or clear your filters.'
             }
             action={
-              realOnly && realCount === 0 && listings.length > 0 ? (
-                <button onClick={() => setRealOnly(false)} className="btn-secondary">Show demo listings</button>
-              ) : listings.length === 0 ? (
+              listings.length === 0 ? (
                 <Link to="/map" className="btn-primary"><MapIcon className="h-4 w-4" /> View ShareShelf map</Link>
               ) : (
-                <button onClick={() => { setSearch(''); setCategory('all'); setMaxDistance(15); setHideBlocked(false); setRealOnly(false) }} className="btn-secondary">Clear filters</button>
+                <button onClick={() => { setSearch(''); setCategory('all'); setMaxDistance(15); setHideBlocked(false) }} className="btn-secondary">Clear filters</button>
               )
             }
           />

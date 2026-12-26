@@ -9,6 +9,7 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App'
 import { LogoMark } from './components/Logo'
+import { appPath } from './lib/paths'
 
 const publishableKey = String(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || '').trim()
 
@@ -37,9 +38,11 @@ createRoot(document.getElementById('root')!).render(
     {publishableKey ? (
       <ClerkProvider
         publishableKey={publishableKey}
-        afterSignOutUrl="/"
-        signInUrl="/sign-in"
-        signUpUrl="/sign-up"
+        afterSignOutUrl={appPath('/')}
+        signInUrl={appPath('/sign-in')}
+        signUpUrl={appPath('/sign-up')}
+        signInFallbackRedirectUrl={appPath('/dashboard')}
+        signUpFallbackRedirectUrl={appPath('/onboarding')}
       >
         <App />
       </ClerkProvider>

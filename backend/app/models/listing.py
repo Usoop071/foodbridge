@@ -42,7 +42,6 @@ class FoodListing(Base):
     latitude = Column(Float, nullable=False)
     longitude = Column(Float, nullable=False)
     status = Column(Enum(ListingStatus, name="listing_status"), nullable=False, default=ListingStatus.available, index=True)
-    is_demo = Column(Boolean, nullable=False, default=False)
     created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
     updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
     completed_at = Column(DateTime, nullable=True)

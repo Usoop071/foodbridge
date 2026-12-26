@@ -17,7 +17,6 @@ export default function MapPage() {
   const [showNgos, setShowNgos] = useState(true)
   const [showDonors, setShowDonors] = useState(true)
   const [showListings, setShowListings] = useState(true)
-  const [realOnly, setRealOnly] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
 
   const load = useCallback(async (silent = false) => {
@@ -35,10 +34,9 @@ export default function MapPage() {
   }, [load])
 
   const listings = useMemo(() => {
-    let source = data?.listings ?? []
-    if (realOnly) source = source.filter((l) => !l.is_demo)
+    const source = data?.listings ?? []
     return category === 'all' ? source : source.filter((l) => l.category === category)
-  }, [data, category, realOnly])
+  }, [data, category])
 
   const selected = useMemo(() => listings.find((l) => l.id === selectedId) ?? listings[0] ?? null, [listings, selectedId])
 
@@ -48,8 +46,6 @@ export default function MapPage() {
       ngos: orgs.filter((o) => o.org_type === 'ngo').length,
       donors: orgs.filter((o) => o.org_type === 'business').length,
       listings: data?.listings.length ?? 0,
-      real: (data?.listings ?? []).filter((l) => !l.is_demo).length,
-      demo: (data?.listings ?? []).filter((l) => l.is_demo).length,
     }
   }, [data])
 
@@ -66,7 +62,7 @@ export default function MapPage() {
         <div className="flex items-start gap-2.5">
           <Compass className="mt-0.5 h-4 w-4 shrink-0 text-forest-700" />
           <p className="text-xs leading-relaxed">
-            Verified organizations and available listings only. “Demo” records are fictional. Map © OpenStreetMap contributors.
+            Verified organizations and available listings only. Map © OpenStreetMap contributors.
           </p>
         </div>
       </InlineAlert>
@@ -116,13 +112,9 @@ export default function MapPage() {
                   <input type="checkbox" checked={showDonors} onChange={(e) => setShowDonors(e.target.checked)} className="h-4 w-4 accent-forest-800" />
                   <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-forest-700 text-[10px] font-bold text-white">D</span> Food donors
                 </label>
-                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-stone-600">
-                  <input type="checkbox" checked={realOnly} onChange={(e) => setRealOnly(e.target.checked)} className="h-4 w-4 accent-forest-800" />
-                  Real offers only
-                </label>
               </div>
               <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
-                {counts.real} real {counts.real === 1 ? 'offer' : 'offers'} · {counts.demo} demo {counts.demo === 1 ? 'record' : 'records'} · updated {relativeTime(data.generated_at)}.
+                {counts.listings} available {counts.listings === 1 ? 'offer' : 'offers'} · updated {relativeTime(data.generated_at)}.
               </p>
             </div>
           </div>
@@ -140,20 +132,16 @@ export default function MapPage() {
               {listings.length === 0 ? (
                 <EmptyState
                   icon={MapPin}
-                  title={counts.listings === 0 ? 'No surplus is listed right now' : realOnly && counts.real === 0 ? 'No real offers are listed right now' : 'No listings in this category'}
+                  title={counts.listings === 0 ? 'No surplus is listed right now' : 'No listings in this category'}
                   description={
                     counts.listings === 0
                       ? 'New surplus will appear here when verified donors publish it.'
-                      : realOnly && counts.real === 0
-                        ? 'All current listings are labelled demo records. Real offers appear when a verified donor publishes one.'
-                        : 'Try all categories or turn off “Real offers only”.'
+                      : 'Try another food category to see more available surplus.'
                   }
                   action={
-                    realOnly && counts.real === 0 && counts.listings > 0
-                      ? <button onClick={() => setRealOnly(false)} className="btn-secondary btn-sm">Show demo listings</button>
-                      : category !== 'all'
-                        ? <button onClick={() => setCategory('all')} className="btn-secondary btn-sm">Show all categories</button>
-                        : undefined
+                    category !== 'all'
+                      ? <button onClick={() => setCategory('all')} className="btn-secondary btn-sm">Show all categories</button>
+                      : undefined
                   }
                 />
               ) : (
@@ -173,7 +161,6 @@ export default function MapPage() {
                           <span className="min-w-0 flex-1">
                             <span className="flex items-start justify-between gap-2">
                               <span className="line-clamp-1 text-sm font-bold text-forest-950">{listing.title}</span>
-                              {listing.is_demo && <span className="shrink-0 rounded-full bg-stone-100 px-1.5 py-0.5 text-[9px] font-bold text-stone-500">DEMO</span>}
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-stone-500">{listing.organization.name} · {listing.pickup_area} · {kg(listing.quantity_kg)}</span>
                             <DeadlinePill deadline={listing.safe_deadline} status="available" className="mt-1.5" />
@@ -199,7 +186,6 @@ function SelectedListing({ listing }: { listing: MapListing }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-forest-100">{CATEGORY_LABELS[listing.category]}</span>
         {listing.requires_refrigeration && <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/15 px-2.5 py-1 text-[10px] font-bold text-sky-100"><Snowflake className="h-3 w-3" /> Cold storage</span>}
-        {listing.is_demo && <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-forest-100">Demo record</span>}
       </div>
       <h3 className="mt-2.5 font-display text-xl font-semibold leading-tight">{listing.title}</h3>
       <p className="mt-1 text-xs text-forest-100/70">{listing.organization.name} · {listing.pickup_area}</p>

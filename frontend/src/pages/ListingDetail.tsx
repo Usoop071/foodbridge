@@ -88,7 +88,7 @@ export default function ListingDetail() {
   const [assignments, setAssignments] = useState<Assignment[]>([])
 
   const [approveTarget, setApproveTarget] = useState<DonationRequest | null>(null)
-  const [assignMode, setAssignMode] = useState<'auto' | 'manual'>('auto')
+  const [assignMode, setAssignMode] = useState<'later' | 'manual' | 'auto'>('later')
   const [volunteerId, setVolunteerId] = useState('')
   const [decisionNote, setDecisionNote] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
@@ -183,8 +183,7 @@ export default function ListingDetail() {
       pickup_area: listing.pickup_area,
       latitude: listing.latitude,
       longitude: listing.longitude,
-      is_demo: listing.is_demo,
-      organization: { id: listing.organization.id, name: listing.organization.name, area: listing.organization.area, is_demo: listing.organization.is_demo },
+      organization: { id: listing.organization.id, name: listing.organization.name, area: listing.organization.area },
     }]
   }, [listing])
 
@@ -195,12 +194,12 @@ export default function ListingDetail() {
     () => assignments.find((a) => ['assigned', 'accepted', 'picked_up', 'delivered'].includes(a.status)),
     [assignments],
   )
-  const needsDispatch = isOwner && listing?.status === 'reserved' && pendingRequests.length === 0 && !activeAssignment
+  const needsDispatch = canManage && listing?.status === 'reserved' && !activeAssignment
 
   async function approveRequest() {
     if (!approveTarget) return
     if (assignMode === 'manual' && !volunteerId) {
-      setActionError('Choose a volunteer, or switch to automatic selection.')
+      setActionError('Choose a volunteer, or select “Reserve now” and assign one later.')
       return
     }
     setActionBusy(true)
@@ -209,14 +208,17 @@ export default function ListingDetail() {
       const result = await api<ApproveResult>(`/requests/${approveTarget.id}/approve`, {
         method: 'POST',
         body: {
-          auto_assign: true,
+          auto_assign: assignMode === 'auto',
           volunteer_id: assignMode === 'manual' ? Number(volunteerId) : null,
           decision_note: decisionNote.trim() || null,
         },
       })
       toast.success(result.message)
-      if (!result.assignment) {
-        toast.info('No volunteer was assigned automatically. Use RouteRescue on this listing to dispatch a volunteer.')
+      if (!result.assignment && assignMode === 'later') {
+        toast.info('Listing reserved. Choose a volunteer below to create the collection route.')
+      }
+      if (!result.assignment && assignMode === 'auto') {
+        toast.info('No volunteer was available automatically. Choose one below to dispatch the pickup.')
       }
       closeActionModals()
       await load(true)
@@ -380,7 +382,6 @@ export default function ListingDetail() {
             <span className={clsx('badge', CATEGORY_STYLES[listing.category])}><CategoryIcon category={listing.category} className="h-3.5 w-3.5" /> {CATEGORY_LABELS[listing.category]}</span>
             <Badge status={listing.status} />
             {listing.status === 'available' && (listing.urgency === 'critical' || listing.urgency === 'urgent') && <span className="badge border-clay-100 bg-clay-50 text-clay-600"><Clock3 className="h-3 w-3" /> Time-sensitive</span>}
-            {listing.is_demo && <span className="badge border-stone-200 bg-stone-100 text-stone-500">Demo record</span>}
             {listing.open_reports ? <span className="badge border-red-100 bg-red-50 text-red-700">{listing.open_reports} open {listing.open_reports === 1 ? 'report' : 'reports'}</span> : null}
           </div>
           <h1 className="mt-3 text-balance font-display text-3xl font-semibold leading-tight text-forest-950 sm:text-[2.5rem]">{listing.title}</h1>
@@ -571,7 +572,7 @@ export default function ListingDetail() {
                         </div>
                         {req.status === 'pending' && listing.status === 'available' && (
                           <div className="flex shrink-0 gap-2">
-                            <button onClick={() => { setActionError(''); setApproveTarget(req); setAssignMode('auto'); setVolunteerId(''); setDecisionNote('') }} className="btn-primary btn-sm"><Check className="h-3.5 w-3.5" /> Approve</button>
+                            <button onClick={() => { setActionError(''); setApproveTarget(req); setAssignMode('later'); setVolunteerId(''); setDecisionNote('') }} className="btn-primary btn-sm"><Check className="h-3.5 w-3.5" /> Approve</button>
                             <button onClick={() => { setActionError(''); setRejectTarget(req); setRejectNote('') }} className="btn-secondary btn-sm"><X className="h-3.5 w-3.5" /> Decline</button>
                           </div>
                         )}
@@ -581,7 +582,7 @@ export default function ListingDetail() {
                 )}
               </section>
 
-              {needsDispatch && listing.status === 'reserved' && (
+              {needsDispatch && (
                 <section className="card overflow-hidden border-clay-500/30">
                   <div className="border-b border-forest-900/[0.07] bg-clay-50/60 px-5 py-4 sm:px-6">
                     <p className="eyebrow text-clay-600">RouteRescue dispatch needed</p>
@@ -730,7 +731,6 @@ export default function ListingDetail() {
                 <div className="flex justify-between gap-3"><dt className="text-stone-500">Listing ID</dt><dd className="font-semibold text-forest-950">#{listing.id}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-stone-500">Created</dt><dd className="text-right font-semibold text-forest-950">{formatDateTime(listing.created_at, false)}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-stone-500">Pending requests</dt><dd className="font-semibold text-forest-950">{pendingRequests.length}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-stone-500">Data source</dt><dd className="font-semibold text-forest-950">{listing.is_demo ? 'Demo seed' : 'Real account'}</dd></div>
               </dl>
               {listing.status === 'available' && (
                 <p className="mt-4 rounded-xl bg-forest-50 px-3.5 py-3 text-xs leading-relaxed text-stone-600">
@@ -772,27 +772,37 @@ export default function ListingDetail() {
           <div>
             <p className="label">Volunteer assignment</p>
             <div className="space-y-2">
-              <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'auto' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
-                <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'auto'} onChange={() => setAssignMode('auto')} />
-                <span><span className="block text-sm font-bold text-forest-950">Auto-assign the best available volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Ranks volunteers by distance, load, and capacity, then plans the route.</span></span>
+              <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'later' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
+                <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'later'} onChange={() => setAssignMode('later')} />
+                <span><span className="block text-sm font-bold text-forest-950">Reserve now — choose a volunteer next</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Approves the recipient and holds the listing. You pick the delivery volunteer from this page when ready.</span></span>
               </label>
               <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'manual' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
                 <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'manual'} onChange={() => { setAssignMode('manual'); if (!volunteerId) { const first = volunteers.find((v) => v.eligible); if (first) setVolunteerId(String(first.volunteer_id)) } }} />
-                <span><span className="block text-sm font-bold text-forest-950">Choose a volunteer myself</span><span className="mt-0.5 block text-xs text-stone-500">Only eligible volunteers with capacity and under 4 stops.</span></span>
+                <span><span className="block text-sm font-bold text-forest-950">Assign a volunteer I choose</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">You decide who collects and delivers. Only eligible volunteers with capacity and under 4 stops are selectable.</span></span>
+              </label>
+              <label className={clsx('flex cursor-pointer items-start gap-3 rounded-xl border p-3.5', assignMode === 'auto' ? 'border-forest-800 bg-forest-50' : 'border-forest-900/10')}>
+                <input type="radio" name="assign-mode" className="mt-0.5 h-4 w-4 accent-forest-800" checked={assignMode === 'auto'} onChange={() => setAssignMode('auto')} />
+                <span><span className="block text-sm font-bold text-forest-950">Let FoodBridge suggest and assign a volunteer</span><span className="mt-0.5 block text-xs leading-relaxed text-stone-500">Opt in to automatic ranking by distance, load, and capacity, then plan the route.</span></span>
               </label>
             </div>
           </div>
           {assignMode === 'manual' && (
             <Field label="Volunteer" htmlFor="approve-volunteer" required>
-              <select id="approve-volunteer" className="select" value={volunteerId} onChange={(e) => setVolunteerId(e.target.value)}>
-                <option value="">Select an available volunteer…</option>
-                {volunteers.map((candidate) => (
-                  <option key={candidate.volunteer_id} value={candidate.volunteer_id} disabled={!candidate.eligible}>
-                    {candidate.name} — {titleCase(candidate.vehicle_type)}, {kg(candidate.max_capacity_kg, 0)} capacity, {candidate.distance_to_pickup_km} km away{candidate.eligible ? '' : ' (not eligible)'}
-                  </option>
-                ))}
-              </select>
-              {volunteers.length === 0 && <p className="mt-1.5 text-xs text-amber-600">No eligible volunteers right now. Use auto-assign or dispatch later.</p>}
+              {volunteers.length === 0 ? (
+                <p className="text-xs leading-relaxed text-amber-600">No eligible volunteers right now. Reserve now and choose a volunteer from this page later.</p>
+              ) : (
+                <>
+                  <select id="approve-volunteer" className="select" value={volunteerId} onChange={(e) => setVolunteerId(e.target.value)}>
+                    <option value="">Select an available volunteer…</option>
+                    {volunteers.map((candidate) => (
+                      <option key={candidate.volunteer_id} value={candidate.volunteer_id} disabled={!candidate.eligible}>
+                        {candidate.name} — {titleCase(candidate.vehicle_type)}, {kg(candidate.max_capacity_kg, 0)} capacity, {candidate.distance_to_pickup_km} km away{candidate.eligible ? '' : ' (not eligible)'}
+                      </option>
+                    ))}
+                  </select>
+                  {!volunteers.some((v) => v.eligible) && <p className="mt-1.5 text-xs leading-relaxed text-amber-600">No volunteer is currently eligible for this load. Reserve now and choose one from this page later.</p>}
+                </>
+              )}
             </Field>
           )}
           <Field label="Note to recipient (optional)" htmlFor="decision-note" hint="Shared in the approval notification.">
@@ -840,7 +850,6 @@ export default function ListingDetail() {
         <p className="text-sm leading-relaxed text-stone-600">
           “{listing.title}” will be removed from ShareShelf and recipient feeds. Any pending or approved requests will be expired, and an active collection assignment will be cancelled and the volunteer notified. This cannot be undone.
         </p>
-        {(assignMode || activeAssignment) && null}
         {actionError && <InlineAlert tone="danger" className="mt-4">{actionError}</InlineAlert>}
       </Modal>
 

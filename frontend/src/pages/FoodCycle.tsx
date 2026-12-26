@@ -362,7 +362,6 @@ export default function FoodCycle() {
                   <Badge status={listing.status} />
                   <span className="badge border-forest-900/10 bg-white text-stone-600">{CATEGORY_LABELS[listing.category]}</span>
                   <span className="badge border-forest-900/10 bg-white text-stone-600">{kg(listing.quantity_kg)}</span>
-                  {listing.is_demo && <span className="badge border-stone-200 bg-stone-100 text-stone-500">Demo record</span>}
                 </div>
                 <p className="mt-2 text-sm font-bold text-forest-950">{listing.title}</p>
                 <p className="mt-0.5 text-xs text-stone-500">Prepared {formatDateTime(listing.prepared_at, false)} · safe collection deadline {formatDateTime(listing.safe_deadline, false)}</p>

@@ -15,7 +15,6 @@ atexit.register(shutil.rmtree, _TEST_DIR, ignore_errors=True)
 
 # Must be set before importing app modules: settings and the engine are created at import time.
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_TEST_DIR, 'test.db')}"
-os.environ["SEED_DEMO_DATA"] = "false"
 os.environ["ENVIRONMENT"] = "development"
 os.environ["CLERK_SECRET_KEY"] = ""
 os.environ["CLERK_JWT_KEY"] = ""

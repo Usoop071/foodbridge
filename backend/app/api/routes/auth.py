@@ -79,7 +79,7 @@ def register(
     if existing is not None:
         linked_id = (existing.clerk_user_id or "").strip()
         if not linked_id:
-            # The verified Clerk email matches a seeded or pre-Clerk profile; link it once.
+            # The verified Clerk email matches a pre-Clerk profile; link it once.
             existing.clerk_user_id = clerk_user_id
             db.commit()
         elif linked_id != clerk_user_id:

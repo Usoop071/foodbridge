@@ -36,7 +36,6 @@ export interface OrganizationBrief {
   latitude: number
   longitude: number
   verification_status: 'pending' | 'verified' | 'rejected' | 'suspended'
-  is_demo: boolean
 }
 
 export interface Organization extends OrganizationBrief {
@@ -101,7 +100,6 @@ export interface Listing {
   latitude: number
   longitude: number
   status: ListingStatus
-  is_demo: boolean
   created_at: string
   updated_at: string
   completed_at?: string | null
@@ -274,7 +272,6 @@ export interface AnalyticsOverview {
   perspective: 'platform' | 'donor' | 'recipient' | 'volunteer'
   range_days: number
   generated_at: string
-  includes_demo_data: boolean
   metrics: {
     listed_kg: number
     requested_kg: number
@@ -438,9 +435,6 @@ export interface PublicImpact {
   active_listings: number
   verified_ngos: number
   verified_businesses: number
-  demo_completed_kg: number
-  real_completed_kg: number
-  includes_demo_data: boolean
   active_listing_preview: {
     id: number
     title: string
@@ -449,7 +443,6 @@ export interface PublicImpact {
     area: string
     safe_deadline: string
     donor_name: string
-    is_demo: boolean
   }[]
   note: string
 }
@@ -466,8 +459,7 @@ export interface MapListing {
   pickup_area: string
   latitude: number
   longitude: number
-  is_demo: boolean
-  organization: { id: number; name: string; area: string; is_demo: boolean }
+  organization: { id: number; name: string; area: string }
 }
 
 export interface MapOrganization {
@@ -478,7 +470,6 @@ export interface MapOrganization {
   address: string
   latitude: number
   longitude: number
-  is_demo: boolean
 }
 
 export interface MapData {

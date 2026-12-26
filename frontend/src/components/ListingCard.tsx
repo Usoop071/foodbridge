@@ -32,7 +32,6 @@ export function ListingCard({
               <CategoryIcon category={listing.category} className="h-3.5 w-3.5" />
               {CATEGORY_LABELS[listing.category]}
             </span>
-            {listing.is_demo && <span className="badge border-stone-200 bg-stone-100 text-stone-500">Demo data</span>}
           </div>
           {listing.status !== 'available' ? <Badge status={listing.status} /> : urgent ? <span className="badge border-clay-100 bg-clay-50 text-clay-600">Time-sensitive</span> : null}
         </div>

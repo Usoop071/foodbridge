@@ -122,12 +122,12 @@ def test_onboarding_creates_pending_donor_organization(client, clerk, admin):
     body = response.json()
     assert body["role"] == "donor"
     assert body["organization"]["verification_status"] == "pending"
-    assert body["organization"]["is_demo"] is False
+    assert "is_demo" not in body["organization"]
 
     with SessionLocal() as db:
         org = db.query(Organization).filter(Organization.name == "Fresh Loaf Bakery").one()
         assert org.contact_email == "baker@example.com"
-        assert org.is_demo is False
+        assert not hasattr(org, "is_demo")
 
 
 def test_onboarding_rejects_unverified_email_and_admin_role(client, clerk):

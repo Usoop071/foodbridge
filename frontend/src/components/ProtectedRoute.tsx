@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth, homeForRole } from '../context/AuthContext'
+import { appPath } from '../lib/paths'
 import type { Role } from '../types'
 import { ErrorState, LoadingBlock } from './ui'
 
@@ -34,7 +35,7 @@ export function ProtectedRoute({ roles, children }: { roles?: Role[]; children: 
       return <Navigate to="/onboarding" replace />
     }
     const from = `${location.pathname}${location.search}`
-    const signInUrl = from && from !== '/dashboard' ? `/sign-in?redirect_url=${encodeURIComponent(from)}` : '/sign-in'
+    const signInUrl = from && from !== '/dashboard' ? `/sign-in?redirect_url=${encodeURIComponent(appPath(from))}` : '/sign-in'
     return <Navigate to={signInUrl} replace />
   }
   if (roles && !roles.includes(user.role)) {

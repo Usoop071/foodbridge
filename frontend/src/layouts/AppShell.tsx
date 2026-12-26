@@ -202,7 +202,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           </button>
         </div>
         <p className="mt-3 px-1 text-[10px] leading-relaxed text-forest-200/40">
-          Demo workspace · Seed data labelled
+          Signed in securely · Nepal Time
         </p>
       </div>
     </div>

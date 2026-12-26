@@ -90,7 +90,6 @@ class ListingOut(BaseModel):
     latitude: float
     longitude: float
     status: ListingStatus
-    is_demo: bool
     created_at: datetime
     updated_at: datetime
     completed_at: datetime | None

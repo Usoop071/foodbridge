@@ -17,7 +17,6 @@ from app.models import (
     RoutePlanStatus,
     User,
     UserRole,
-    VolunteerProfile,
 )
 from app.schemas.donation import (
     AssignmentOut,
@@ -29,7 +28,6 @@ from app.schemas.donation import (
     RoutePlanResult,
 )
 from app.services.audit import log_audit, notify_org, notify_user
-from app.services.matching import recommend_volunteer
 from app.services.routing import active_assignments_for_volunteer, build_route
 from app.services.serializers import assignment_out, route_out
 from app.services.workflow import expire_overdue_listings
@@ -118,23 +116,21 @@ def plan_route(payload: RoutePlanIn, user: User = Depends(require_roles(UserRole
         raise HTTPException(status_code=409, detail="Approve a donation request before assigning a volunteer and planning the route")
 
     now = utcnow()
-    if payload.volunteer_id is not None:
-        volunteer = (
-            db.query(User)
-            .options(joinedload(User.volunteer_profile))
-            .filter(User.id == payload.volunteer_id, User.role == UserRole.volunteer, User.is_active.is_(True))
-            .first()
-        )
-        if volunteer is None or volunteer.volunteer_profile is None:
-            raise HTTPException(status_code=422, detail="Selected volunteer is not an active volunteer")
-        if not volunteer.volunteer_profile.is_available:
-            raise HTTPException(status_code=422, detail="Selected volunteer is currently marked unavailable")
-        if volunteer.volunteer_profile.max_capacity_kg < listing.quantity_kg:
-            raise HTTPException(status_code=422, detail="Selected volunteer's carrying capacity is below the listing quantity")
-    else:
-        volunteer, _ = recommend_volunteer(db, listing)
-    if volunteer is None:
-        raise HTTPException(status_code=409, detail="No available volunteer can take this pickup right now. Adjust volunteer availability or try again later.")
+    # The donor/admin explicitly selects the volunteer; never auto-dispatch silently.
+    volunteer = (
+        db.query(User)
+        .options(joinedload(User.volunteer_profile))
+        .filter(User.id == payload.volunteer_id, User.role == UserRole.volunteer, User.is_active.is_(True))
+        .first()
+    )
+    if volunteer is None or volunteer.volunteer_profile is None:
+        raise HTTPException(status_code=422, detail="Selected volunteer is not an active volunteer")
+    if not volunteer.volunteer_profile.is_available:
+        raise HTTPException(status_code=422, detail="Selected volunteer is currently marked unavailable")
+    if volunteer.volunteer_profile.max_capacity_kg < listing.quantity_kg:
+        raise HTTPException(status_code=422, detail="Selected volunteer's carrying capacity is below the listing quantity")
+    if len(active_assignments_for_volunteer(db, volunteer.id)) >= 4:
+        raise HTTPException(status_code=422, detail="Selected volunteer already has 4 active stops")
 
     assignment = CollectionAssignment(listing_id=listing.id, volunteer_id=volunteer.id, status=AssignmentStatus.assigned, assigned_at=now)
     db.add(assignment)
